@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/stengboksen/ (når repoet er offentlig og Pages er slått på)
 **Delekopi (uten spor av GitHub):** https://stengboksen.enurr.workers.dev (når hemmelighetene er lagt inn)
-**Versjon:** 0.6 (under utvikling. 1.0 blir den første versjonen som er klar til å vises fram)
+**Versjon:** 0.7 (under utvikling. 1.0 blir den første versjonen som er klar til å vises fram)
 
 ## Hva programmet gjør
 Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Når ingen brikker passer, er de som står igjen, poengene dine. Lavest sum vinner.
@@ -13,7 +13,7 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 - **Maskinen har tre nivåer:** Lett, Middels og Vrien. Vrien har regnet ut alle stillinger og velger det som er best i snitt. Terningene er like tilfeldige for alle.
 - **1, 3 eller 5 runder.** Alle får like mange turer. Ekstrarunde ved likt på topp.
 - **Som rundt et bord:** de andre spillerne har hver sin lille boks med brukte brikker i grått. Neste spiller glir inn i midten når turen skifter.
-- **Seks bokser:** ren treboks, pirater, romferd, jungel, monstre og godteri. «Overrask meg» er valgt fra start og trekker nytt tema for hvert spill. Animasjoner og lyd kan slås av.
+- **Ni bokser:** ren treboks, pirater, romferd, jungel, monstre, godteri, trollskogen, dinosaurer og spillehall. «Overrask meg» er valgt fra start og trekker nytt tema for hvert spill. Animasjoner og lyd kan slås av.
 - **Hjelp:** gul «?» øverst til høyre, med statistikk, tips, personvern og 💬 Gi tilbakemelding.
 
 ## Filer
@@ -31,6 +31,8 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 Navn, statistikk og valg ligger bare i nettleseren på enheten. Bare delekopien teller besøk (Cloudflare Web Analytics), og hjelpen der sier fra om det.
 
 ## Status
+Versjon 0.7 (27.12.2026): tre nye temaer, Trollskogen, Dinosaurer og Spillehall.
+
 Versjon 0.6 (27.12.2026): to like tydelige knapper etter spillet, «Spill igjen» og «Endre innstillinger».
 
 Versjon 0.5 (27.12.2026): poeng for runden og totalt vises for alle og oppdateres etter hvert kast, og den valgte boksen er tydelig merket.

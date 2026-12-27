@@ -7,6 +7,9 @@ const gjenta = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
 // Fast «tilfeldighet», så bakgrunnen ser lik ut hver gang
 const spredt = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 
+// Tegner et bilde av firkanter: hver bokstav er en farge, og punktum er tomt
+const piksler = (rader, farger) => `<svg viewBox="0 0 ${rader[0].length} ${rader.length}" shape-rendering="crispEdges">${rader.map((r, y) => [...r].map((b, x) => farger[b] ? `<rect x="${x}" y="${y}" width="1.05" height="1.05" fill="${farger[b]}"/>` : "").join("")).join("")}</svg>`;
+
 const TEMAER = {
   treboks: {
     navn: "Treboks", om: "Ren og klassisk",
@@ -115,6 +118,72 @@ const TEMAER = {
     lyd: { bolge: "sine", grunn: 392, glid: 1.2 },
     ned: ["Nam!", "Knask!", "Søtt lagt!", "Klissete bra."],
     stopp: ["Tomt i godteposen!", "Pepperkakemannen sa stopp!"], stengt: "Godteboksen er stengt!"
+  },
+
+  troll: {
+    navn: "Trollskogen", om: "Never og mose i sommernatta",
+    bak: bakgrunn(`
+      <defs><linearGradient id="kv" x2="0" y2="1"><stop offset="0" stop-color="#2f5573"/><stop offset=".55" stop-color="#e8a878"/></linearGradient></defs>
+      <rect width="1200" height="800" fill="url(#kv)"/><circle cx="860" cy="330" r="60" fill="#ffe3a1"/>
+      <path d="M0 430l150 -190 90 90 140 -210 190 260 120 -120 160 170 150 -110 200 130v350H0z" fill="#4c6b86"/><g fill="#eaf1f5"><path d="M380 120l-46 70 30 -8 16 22 20 -24 34 14z"/><path d="M150 240l-30 40 24 -4 14 14 22 -12z"/></g>
+      <path d="M0 520h1200v70H0z" fill="#8fb3bf"/><path d="M0 560q300 -50 600 0t600 -10v250H0z" fill="#2c4a3c"/>
+      <g fill="#1f3a30">${gjenta(17, i => { const x = i * 78 - 20 + spredt(i) * 30, h = 170 + spredt(i + 20) * 170, y = 640 + spredt(i + 40) * 30; return `<path d="M${x} ${y}l46 -${(h * .45).toFixed(0)}h-20l36 -${(h * .35).toFixed(0)}h-16l24 -${(h * .3).toFixed(0)} 24 ${(h * .3).toFixed(0)}h-16l36 ${(h * .35).toFixed(0)}h-20l46 ${(h * .45).toFixed(0)}z"/>`; })}</g>
+      <path d="M0 690q200 -60 420 -10t420 -20t360 10v130H0z" fill="#3f6b3c"/>
+      <g>${gjenta(7, i => `<g transform="translate(${90 + i * 170} ${716 + spredt(i) * 40})"><path d="M-8 0h16l4 34h-24z" fill="#f4ead2"/><path d="M-30 4c0 -44 60 -44 60 0z" fill="#c8372d"/><circle cx="-10" cy="-14" r="5" fill="#fff"/><circle cx="12" cy="-10" r="4" fill="#fff"/></g>`)}</g>`),
+    bakside: `<svg viewBox="0 0 40 40"><path d="M15 20h10l3 15H12z" fill="#f4ead2"/><path d="M3 22c0 -24 34 -24 34 0z" fill="#c8372d"/><circle cx="14" cy="14" r="3" fill="#fff"/><circle cx="25" cy="12" r="2.5" fill="#fff"/></svg>`,
+    biter: ["blad", "flis"], feirbiter: ["sol", "blad", "stjerne"],
+    figurer: {
+      flyr: `<svg viewBox="0 0 160 120"><g class="ving"><path d="M66 60C40 20 14 24 2 44c14 0 18 10 26 14c12 10 26 12 38 10zM94 60c26 -40 52 -36 64 -16c-14 0 -18 10 -26 14c-12 10 -26 12 -38 10z" fill="#7a5a3c"/></g><path d="M52 34l10 10h36l10 -10v44c0 40 -56 40 -56 0z" fill="#9a764f"/><path d="M62 72h36c0 30 -36 30 -36 0z" fill="#e6cfa4"/><circle cx="68" cy="54" r="13" fill="#fff"/><circle cx="92" cy="54" r="13" fill="#fff"/><circle cx="69" cy="55" r="6" fill="#1c1c22"/><circle cx="91" cy="55" r="6" fill="#1c1c22"/><path d="M75 62h10l-5 10z" fill="#f2a02c"/></svg>`,
+      titter: `<svg viewBox="0 0 220 170"><path d="M28 170C10 60 60 20 110 20s100 40 82 150z" fill="#7d8f5a"/><path d="M34 92C4 70 2 104 14 122c8 12 20 6 22 -4zM186 92c30 -22 32 12 20 30c-8 12 -20 6 -22 -4z" fill="#8fa267"/><path d="M48 54C36 20 62 26 68 10c12 12 22 -8 40 -4c14 -10 26 6 40 0c2 18 34 14 24 50c-20 -20 -100 -24 -124 -2z" fill="#3b2a20"/><path d="M58 30l-6 -26 20 16z" fill="#2f8a48"/><g class="oye"><circle cx="82" cy="76" r="14" fill="#fff6c9"/><circle cx="138" cy="76" r="14" fill="#fff6c9"/><circle cx="85" cy="78" r="6" fill="#1c1c22"/><circle cx="135" cy="78" r="6" fill="#1c1c22"/></g><path d="M62 60l34 6M158 60l-34 6" stroke="#3b2a20" stroke-width="8" stroke-linecap="round"/><path d="M98 84c-14 40 -4 46 12 46s26 -6 12 -46z" fill="#96a96d"/><circle cx="122" cy="112" r="5" fill="#6f7f4e"/><path d="M66 138q44 24 88 0" stroke="#3b2a20" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M78 142v-14l12 4v13zM142 142v-14l-12 4v13z" fill="#fff"/></svg>`
+    },
+    // Når boksen stenges, står sola opp og trollet blir til stein
+    lokkfigur: t => `<div class="sol"></div><div class="stein">${t.figurer.titter}</div>`,
+    lyd: { bolge: "triangle", grunn: 147, glid: .8, brol: 95 },
+    ned: ["Det knaker i skogen.", "Trollet snorker.", "Rett i mosen!", "Ssj, ikke vekk trollet."],
+    stopp: ["Trollet våknet!", "Trollet brummer og tar resten."], stengt: "Sola står opp, og trollet ble til stein!"
+  },
+
+  dino: {
+    navn: "Dinosaurer", om: "Utgravning med egg",
+    bak: bakgrunn(`
+      <rect width="1200" height="800" fill="#ffe08a"/><circle cx="250" cy="180" r="80" fill="#fff3c4"/>
+      <path d="M640 520l170 -330h110l190 330z" fill="#9a5a6b"/><path d="M810 190h110l24 42q-30 26 -56 0q-30 34 -56 4q-24 22 -46 -4z" fill="#e8542f"/><path d="M850 190c-30 -60 30 -70 10 -130c60 20 40 70 30 130z" fill="#c9b3a8" opacity=".8"/>
+      <path d="M0 520q180 -120 380 -30t420 -10t400 10v320H0z" fill="#b9b44e"/>
+      <g transform="translate(330 330)" fill="#5f8f6a"><path d="M0 170c0 -60 40 -90 100 -90s120 30 180 80c-40 -4 -60 0 -80 10v50h-26v-40h-80v40H68v-50c-20 -10 -30 -30 -24 -70C40 40 60 0 36 -70c-10 -30 20 -50 44 -34c10 8 14 16 -6 20c-10 40 10 90 0 150z"/></g>
+      <path d="M0 620q260 -70 560 -10t640 -20v210H0z" fill="#c98a4b"/><path d="M0 710q300 -40 640 0t560 -10v100H0z" fill="#a86a35"/>
+      <g fill="none" stroke="#f4ead2" stroke-width="12" stroke-linecap="round"><path d="M160 700h130"/><circle cx="154" cy="690" r="7"/><circle cx="154" cy="710" r="7"/><circle cx="296" cy="690" r="7"/><circle cx="296" cy="710" r="7"/><path d="M900 740c40 -40 120 -40 150 0M925 740v-14M960 740v-26M995 740v-26M1030 740v-14"/></g>
+      <g fill="#3f7d44">${gjenta(6, i => `<g transform="translate(${60 + i * 215} ${640 + spredt(i) * 30})"><path d="M0 0c-10 -50 -60 -60 -80 -40c40 0 60 20 80 40zM0 0c10 -50 60 -60 80 -40c-40 0 -60 20 -80 40zM0 0c-20 -60 -10 -90 10 -110c6 40 6 80 -10 110z"/></g>`)}</g>`),
+    // Et klekket egg med en unge i
+    bakside: `<svg viewBox="0 0 40 40"><circle cx="20" cy="17" r="10" fill="#4f9a57"/><circle cx="16" cy="15" r="2.5" fill="#1c1c22"/><circle cx="24" cy="15" r="2.5" fill="#1c1c22"/><path d="M5 22l5 5 5 -5 5 5 5 -5 5 5 5 -5c1 20 -31 20 -30 0z" fill="#fff6e0"/></svg>`,
+    biter: ["stov", "skall"], feirbiter: ["skall", "konfetti", "blad"],
+    figurer: {
+      flyr: `<svg viewBox="0 0 160 120"><g class="ving"><path d="M74 58C56 10 24 6 0 20c18 6 22 16 30 20c14 14 30 22 48 24zM88 58c10 -40 34 -52 58 -48c-14 10 -14 18 -20 26c-10 16 -22 24 -36 28z" fill="#c9643a"/></g><path d="M40 70c20 -16 50 -18 66 -10l12 -14c2 -14 -16 -16 -30 -26c26 0 40 8 44 20l28 16l-32 4c-10 30 -50 34 -88 10z" fill="#e2814a"/><circle cx="124" cy="44" r="5" fill="#fff"/><circle cx="125" cy="44" r="2.5"/></svg>`,
+      titter: `<svg viewBox="0 0 220 170"><path d="M30 170C20 120 24 30 96 18c60 -8 110 14 112 48c0 14 -8 20 -20 22l-66 6c-6 20 0 50 14 76z" fill="#4f9a57"/><path d="M122 96l66 -8c10 0 18 8 14 18c-6 12 -40 20 -72 18z" fill="#3f8048"/><path d="M124 94l8 14 8 -15 8 14 8 -15 8 13 8 -14 8 12 6 -13z" fill="#fff"/><path d="M40 60l-20 -8 14 24 -20 4 18 18 -18 10 20 12z" fill="#e8a02f"/><g class="oye"><circle cx="112" cy="46" r="15" fill="#fff"/><circle cx="117" cy="48" r="7" fill="#1c1c22"/></g><path d="M94 28l36 6" stroke="#2f6338" stroke-width="7" stroke-linecap="round"/><circle cx="192" cy="54" r="4" fill="#2f6338"/><path d="M92 130c18 -4 30 4 36 14l-8 2 2 8 -10 -2 -2 8 -10 -6z" fill="#3f8048"/><g fill="#3f8048"><circle cx="66" cy="60" r="6"/><circle cx="58" cy="90" r="8"/><circle cx="74" cy="118" r="6"/></g></svg>`
+    },
+    // Når boksen stenges, klekkes eggene
+    lokkfigur: () => `<div class="unger">${["#4f9a57", "#e2814a", "#7a6bd6"].map(f => `<svg viewBox="0 0 80 100"><g class="unge"><path d="M16 70V44c0 -34 48 -34 48 0v26z" fill="${f}"/><circle cx="31" cy="42" r="6" fill="#fff"/><circle cx="49" cy="42" r="6" fill="#fff"/><circle cx="32" cy="43" r="3"/><circle cx="48" cy="43" r="3"/><path d="M32 54q8 7 16 0" stroke="#1c1c22" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M8 58l8 9 8 -9 8 9 8 -9 8 9 8 -9 8 9 8 -9c4 52 -68 52 -64 0z" fill="#fff6e0"/><circle cx="26" cy="80" r="5" fill="${f}" opacity=".6"/><circle cx="50" cy="84" r="4" fill="${f}" opacity=".6"/></svg>`).join("")}</div>`,
+    lyd: { bolge: "triangle", grunn: 175, glid: .7, brol: 80 },
+    ned: ["Knekk!", "Et egg klekkes!", "Pip, pip!", "Forsiktig med kosten."],
+    stopp: ["T. rex brølte!", "Bakken rister, løp!"], stengt: "Alle eggene er klekket!"
+  },
+
+  arkade: {
+    navn: "Spillehall", om: "Piksler og pipelyder",
+    bak: bakgrunn(`
+      <rect width="1200" height="800" fill="#0f5a5c"/>
+      <g fill="none" stroke-width="12">${gjenta(16, i => { const x = spredt(i) * 1180, y = spredt(i + 60) * 520, f = ["#ff5b8a", "#ffd23c", "#4fd0c4"][i % 3]; return [`<path d="M${x} ${y}l24 -40 24 40z" stroke="${f}"/>`, `<path d="M${x} ${y}l20 -20 20 20 20 -20 20 20" stroke="${f}"/>`, `<rect x="${x}" y="${y}" width="36" height="36" stroke="${f}"/>`][Math.floor(spredt(i + 90) * 3)]; })}</g>
+      <rect y="620" width="1200" height="180" fill="#0a3f44"/>
+      ${[[40, "#e2383f"], [215, "#ffd23c"], [845, "#ff5b8a"], [1020, "#3d7fe0"]].map(([x, f]) => `<g transform="translate(${x} 330)"><path d="M0 0h140v110l-14 40v230H14V150L0 110z" fill="${f}"/><rect x="12" y="10" width="116" height="26" fill="#fff6d8"/><rect x="16" y="46" width="108" height="78" fill="#14202e"/><g fill="#8df06a"><rect x="40" y="62" width="12" height="12"/><rect x="64" y="62" width="12" height="12"/><rect x="88" y="62" width="12" height="12"/><rect x="64" y="100" width="12" height="12"/></g><path d="M20 136h100l10 24H10z" fill="#14202e"/><circle cx="46" cy="146" r="8" fill="#fff"/><circle cx="84" cy="148" r="6" fill="#ffd23c"/><circle cx="102" cy="148" r="6" fill="#e2383f"/><rect x="50" y="220" width="40" height="50" fill="#14202e"/></g>`).join("")}`),
+    bakside: piksler(["..XXXX..", ".XYYYYX.", "XYYXXYYX", "XYXYYYYX", "XYXYYYYX", "XYYXXYYX", ".XYYYYX.", "..XXXX.."], { X: "#a87608", Y: "#ffd23c" }),
+    biter: ["piksel"], feirbiter: ["piksel"],
+    figurer: {
+      flyr: piksler(["W..........W", "WW.RR..RR.WW", "WWRRRRRRRRWW", ".WRPPRRRRRW.", "..RPRRRRRR..", "...RRRRRR...", "....RRRR....", ".....RR....."], { R: "#ff3f5f", P: "#ffd0da", W: "#ffffff" }),
+      titter: piksler(["...Y......Y...", "...YY....YY...", "....GGGGGG....", "..GGGGGGGGGG..", ".GGWWGGGGWWGG.", ".GGWKGGGGKWGG.", ".GGGGGGGGGGGG.", ".GGKKKKKKKKGG.", ".GGKWKWWKWKGG.", "..GGKKKKKKGG..", "..GGGGGGGGGG..", ".GG.GGGGGG.GG."], { G: "#8df06a", Y: "#ffd23c", W: "#ffffff", K: "#14202e" })
+    },
+    slutttekst: "GAME OVER",
+    lyd: { bolge: "square", grunn: 262, svak: .45, glid: 2 },
+    ned: ["Blipp!", "Bonuspoeng for stil!", "Neste brett!", "Pling, pling!"],
+    stopp: ["Game over for denne gang!", "Tomt for mynter!"], stengt: "Perfekt spill! Alle brikkene er nede!"
   }
 };
 

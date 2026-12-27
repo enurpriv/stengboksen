@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Steng boksen</title>
-<meta name="claude:search" content="Terningspillet Steng boksen, også kjent som Shut the box. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Spilles alene, mot maskinen eller av opptil fire på samme skjerm, i en treboks eller med temaene pirater, romferd, jungel, monstre og godteri.">
+<meta name="claude:search" content="Terningspillet Steng boksen, også kjent som Shut the box. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Spilles alene, mot maskinen eller av opptil fire på samme skjerm, i en treboks eller med temaer som pirater, romferd, jungel, monstre, godteri, trollskog, dinosaurer og spillehall.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Steng boksen: kast terningene og legg ned brikkene. For små og store.">
 <meta name="theme-color" content="#27424f">
@@ -31,6 +31,13 @@ html[data-tema=monster],[data-t=monster]{--bak:#ff8a5c;--ink:#34123c;--go:#6c2bd
   --br:#35b37e;--br2:#218c5e;--brink:#fff;--ned:#ffcf6b;--rund:45% 45% 12px 12px/26% 26% 12px 12px;--t1:#fff;--t2:#dfe6ea;--oye:#6c2bd1;--skilt:#2f1238;--skiltink:#c6f58a}
 html[data-tema=godteri],[data-t=godteri]{--bak:#8fe0ee;--ink:#5a1740;--go:#e22b74;--go2:#9c1149;--kant:#8a4a2c;--kant2:#5f2f1a;--lys:#fff;--filt:#fff0f7;--filt2:#ffcfe3;
   --br:#ff4f7d;--br2:#d92a5c;--brink:#fff;--ned:#ff8fbd;--rund:16px;--t1:#7a5cff;--t2:#573bd6;--oye:#fff;--skilt:#5f2f1a;--skiltink:#ffd1e2}
+
+html[data-tema=troll],[data-t=troll]{--bak:#4c6b86;--ink:#fff;--go:#c8372d;--go2:#8a1f18;--kant:#6e5a45;--kant2:#45372a;--lys:#7fa05a;--filt:#4b6338;--filt2:#33472a;
+  --br:#f7f3ea;--br2:#d9d2c3;--brink:#2b2622;--ned:#8a7a5c;--rund:6px;--t1:#c3c7bd;--t2:#8f958a;--oye:#23281f;--skilt:#2c3a24;--skiltink:#f4ead2}
+html[data-tema=dino],[data-t=dino]{--bak:#ffe08a;--ink:#4a2411;--go:#2f7d43;--go2:#1c5229;--kant:#a5522e;--kant2:#6f3219;--lys:#d98a5a;--filt:#d9a45f;--filt2:#b97f3d;
+  --br:#fff6e0;--br2:#ecd7ab;--brink:#4a2411;--ned:#b97f3d;--rund:50% 50% 46% 46%/58% 58% 40% 40%;--t1:#fffaf0;--t2:#dccfb4;--oye:#6f3219;--skilt:#4a2411;--skiltink:#ffe08a}
+html[data-tema=arkade],[data-t=arkade]{--bak:#0f5a5c;--ink:#fff;--go:#e2383f;--go2:#8f151b;--kant:#ffd23c;--kant2:#c4940c;--lys:#fff0b0;--filt:#14202e;--filt2:#0a121c;
+  --br:#e2383f;--br2:#e2383f;--brink:#fff;--ned:#33475e;--rund:0;--t1:#fff;--t2:#d5dbe6;--oye:#14202e;--skilt:#14202e;--skiltink:#8df06a}
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -68,7 +75,8 @@ main{max-width:1000px;margin:0 auto;padding:4px 14px 28px}
 .valg button[aria-pressed=true],.brikkevalg button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .valg.tall button{flex:1;font:400 24px/1 Tall,sans-serif;min-height:54px}
 #temaer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media(min-width:600px){#temaer{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tema[data-velgtema=treboks]{grid-column:1/-1}
+@media(min-width:600px){#temaer{grid-template-columns:repeat(3,minmax(0,1fr))}.tema[data-velgtema=treboks]{grid-column:auto}}
 .tema{border:3px solid transparent;border-radius:16px;padding:0;background:var(--linje);overflow:hidden;text-align:left;position:relative}
 .tema .bilde{display:block;height:74px;overflow:hidden;position:relative;background:var(--bak)}
 .tema .bilde svg{width:100%;height:100%;display:block}
@@ -199,6 +207,28 @@ html[data-tema=monster] .bk:nth-child(3n+2){--br:#e0467c;--br2:#b62a5c}html[data
 html[data-tema=monster] .for b{font-size:clamp(23px,6vw,36px)}
 html[data-tema=godteri] .bk:nth-child(4n+2){--br:#d97400;--br2:#b05a00}html[data-tema=godteri] .bk:nth-child(4n+3){--br:#13907d;--br2:#0b6e5f}html[data-tema=godteri] .bk:nth-child(4n){--br:#7a5cff;--br2:#573bd6}
 html[data-tema=godteri] .for::before{content:"";position:absolute;left:14%;top:7%;width:30%;height:16%;border-radius:50%;background:#fff;opacity:.6}
+
+/* Trollskogen: never med mørke striper. Dinosaurer: egg med flekker. Spillehall: kantete klosser. */
+html[data-tema=troll] .for{background:linear-gradient(90deg,transparent 62%,#4a433b 62%) 0 14%/100% 3px no-repeat,linear-gradient(90deg,#4a433b 34%,transparent 34%) 0 7%/100% 4px no-repeat,linear-gradient(90deg,transparent 74%,#4a433b 74%) 0 84%/100% 4px no-repeat,linear-gradient(90deg,#4a433b 26%,transparent 26%) 0 93%/100% 3px no-repeat,linear-gradient(var(--br),var(--br2))}
+html[data-tema=troll] .bunn{background-image:radial-gradient(circle at 12% 74%,#64814a 0 22px,transparent 23px),radial-gradient(circle at 88% 58%,#5a7543 0 16px,transparent 17px),radial-gradient(circle at 74% 92%,#64814a 0 34px,transparent 35px)}
+html[data-tema=dino] .for{background:radial-gradient(circle at 24% 24%,#d9a45f 0 5px,transparent 6px),radial-gradient(circle at 78% 18%,#d9a45f 0 4px,transparent 5px),radial-gradient(circle at 82% 82%,#d9a45f 0 6px,transparent 7px),radial-gradient(circle at 20% 80%,#d9a45f 0 4px,transparent 5px),linear-gradient(var(--br),var(--br2))}
+html[data-tema=dino] .bakpaa{border-radius:8px}html[data-tema=dino] .bakpaa svg{width:88%}
+html[data-tema=dino] .bunn{background-image:radial-gradient(circle,#b97f3d 0 1.5px,transparent 2px),radial-gradient(circle,#f0c98c 0 1.5px,transparent 2px);background-size:23px 19px,31px 27px}
+html[data-tema=dino] .tomt{color:#4a2411}
+html[data-tema=arkade] .bunn{background-image:repeating-linear-gradient(rgba(141,240,106,.09) 0 2px,transparent 2px 5px);border-radius:6px}
+html[data-tema=arkade] .for{box-shadow:inset 5px 5px 0 rgba(255,255,255,.35),inset -5px -5px 0 rgba(0,0,0,.28)}
+html[data-tema=arkade] .bk:nth-child(3n+2){--br:#2f6fd0;--br2:#2f6fd0}html[data-tema=arkade] .bk:nth-child(3n){--br:#1f8a4a;--br2:#1f8a4a}
+html[data-tema=arkade] .boks,html[data-tema=arkade] .lokk{border-radius:8px}html[data-tema=arkade] .side,html[data-tema=arkade] .side i{border-radius:0}
+html[data-tema=arkade] .tomt{color:#8df06a}
+.slutttekst{position:absolute;left:50%;top:-34px;translate:-50% 0;width:max-content;font:400 30px/1 Tall,sans-serif;color:#ff5b6f;background:#14202e;padding:5px 12px;animation:blink .45s steps(2) infinite alternate}
+/* Lokkets egne figurer: sola som steiner trollet, og dinosaurungene som klekkes */
+.sol{position:absolute;left:50%;top:6%;width:210px;height:210px;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,#fff3b8 0 34%,#ffd23c 36% 48%,rgba(255,210,60,.25) 50% 70%,transparent 71%)}
+.stein{position:relative;width:150px;filter:grayscale(1) contrast(.85) brightness(1.1)}.stein svg{width:100%;display:block}
+.levende .sol{animation:sol 1.3s .3s backwards ease-out}@keyframes sol{from{transform:translateY(150px);opacity:0}}
+.levende .stein{animation:stein 1.1s 1.2s backwards}@keyframes stein{from{filter:grayscale(0)}}
+.lokk b{position:relative}
+.unger{display:flex;gap:10px}.unger svg{width:min(78px,22vw);overflow:visible}
+.levende .unge{animation:unge .6s ease-in-out infinite alternate}.unger svg:nth-child(2) .unge{animation-delay:-.3s}@keyframes unge{from{transform:translateY(22px)}to{transform:none}}
 
 /* Terningene */
 .bord{height:150px;position:relative;perspective:600px;display:flex;align-items:center;justify-content:center;gap:34px}
@@ -433,7 +463,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <p>Med «Overrask meg» trekker spillet et nytt tema for hvert spill, aldri det samme to ganger på rad. Temaet er det samme gjennom hele spillet. Vil du ha en bestemt boks, trykker du på den, og valget huskes til neste gang.</p>
 <ul>
 <li><b>Treboks:</b> ren boks med grønn filt og vanlige terninger. Den er ikke med i trekningen, så den må du velge selv.</li>
-<li><b>Pirater, Romferd, Jungel, Monstre og Godteri:</b> boks, brikker, terninger, bakgrunn, lyder og figurer hører til temaet. Figurene kan dukke opp når du legger ned brikker, står fast eller stenger boksen.</li>
+<li><b>Pirater, Romferd, Jungel, Monstre, Godteri, Trollskogen, Dinosaurer og Spillehall:</b> boks, brikker, terninger, bakgrunn, lyder og figurer hører til temaet. Figurene kan dukke opp når du legger ned brikker, står fast eller stenger boksen.</li>
 </ul>
 <h3>Animasjoner</h3>
 <p>Slå av «Animasjoner» hvis du vil ha det rolig. Da ruller og flyr ingenting, men temaet beholder utseendet.</p>

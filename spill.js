@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "0.6";
+const VERSJON = "0.7";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -50,7 +50,7 @@ const lyd = (() => {
     klapp(i) { smell(i * .1 + .3, .09, 520, 1); tone(g() * (1 + i * .25), i * .1 + .3, .2, .12, g() * (1 + i * .25) * glid()); },
     bytt() { smell(0, .4, 700, .35); },
     nei() { tone(150, 0, .16, .12, 110); },
-    stopp() { [1, .84, .7, .5].forEach((x, i) => tone(g() * x * 1.5, i * .17, .22, .14)); },
+    stopp() { const brol = TEMAER[L.tema].lyd.brol; if (brol) { smell(0, .9, brol * 3, 1.6); tone(brol * 1.5, 0, .9, .3, brol * .7); return; } [1, .84, .7, .5].forEach((x, i) => tone(g() * x * 1.5, i * .17, .22, .14)); },
     stengt() { smell(.55, .25, 200, 1.4); [1, 1.25, 1.5, 2, 1.5, 2, 2.5].forEach((x, i) => tone(g() * x * 1.3, .75 + i * .13, .28, .15)); },
     seier() { [1, 1.25, 1.5, 2].forEach((x, i) => tone(g() * x, i * .13, .4, .13)); }
   };
@@ -61,12 +61,14 @@ const FX = (() => {
   const c = $("fx"), x = c.getContext("2d"); let biter = [], gaar = false;
   const mal = () => { const d = Math.min(devicePixelRatio || 1, 2); c.width = innerWidth * d; c.height = innerHeight * d; x.setTransform(d, 0, 0, d, 0, 0); };
   addEventListener("resize", mal); mal();
-  const FARGE = { flis: ["#d9a45f", "#a8662f", "#f3d9ac"], mynt: ["#ffd24a", "#f0b429"], stjerne: ["#ffe45a", "#fff", "#8df6ff"], blad: ["#2f8a48", "#6fbf62", "#b7d94a"], slim: ["#7fc241", "#b6ef6a", "#e0467c"], stro: ["#ff4f7d", "#7a5cff", "#22b8a5", "#ffb81f", "#fff"], drops: ["#ff4f7d", "#7a5cff", "#22b8a5", "#ffb81f"], konfetti: ["#e2483d", "#2f7fd6", "#ffd24a", "#2f9a5f", "#fff"] };
+  const FARGE = { flis: ["#d9a45f", "#a8662f", "#f3d9ac"], mynt: ["#ffd24a", "#f0b429"], stjerne: ["#ffe45a", "#fff", "#8df6ff"], blad: ["#2f8a48", "#6fbf62", "#b7d94a"], slim: ["#7fc241", "#b6ef6a", "#e0467c"], sol: ["#ffd23c", "#ffe89a", "#ffb14a"], stov: ["#c98a4b", "#e8c08a", "#a86a35"], skall: ["#fff6e0", "#f0dfb8"], piksel: ["#ff3f5f", "#ffd23c", "#8df06a", "#4fd0c4", "#fff"], stro: ["#ff4f7d", "#7a5cff", "#22b8a5", "#ffb81f", "#fff"], drops: ["#ff4f7d", "#7a5cff", "#22b8a5", "#ffb81f"], konfetti: ["#e2483d", "#2f7fd6", "#ffd24a", "#2f9a5f", "#fff"] };
   const TEGN = {
     flis: s => x.fillRect(-s, -s * .3, s * 2, s * .6), konfetti: s => x.fillRect(-s * .7, -s * .45, s * 1.4, s * .9), stro: s => { x.beginPath(); x.roundRect(-s, -s * .3, s * 2, s * .6, s * .3); x.fill(); },
     mynt(s, b) { x.scale(Math.abs(Math.cos(b.r * 2)) * .8 + .2, 1); x.beginPath(); x.arc(0, 0, s, 0, 7); x.fill(); x.lineWidth = s * .25; x.strokeStyle = "#b07a10"; x.beginPath(); x.arc(0, 0, s * .68, 0, 7); x.stroke(); },
     stjerne(s) { x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s * 1.1, v = i * Math.PI / 5; x.lineTo(Math.sin(v) * r, -Math.cos(v) * r); } x.fill(); },
     blad(s) { x.beginPath(); x.moveTo(-s * 1.2, 0); x.quadraticCurveTo(0, -s, s * 1.2, 0); x.quadraticCurveTo(0, s, -s * 1.2, 0); x.fill(); },
+    piksel: s => x.fillRect(-s * .7, -s * .7, s * 1.4, s * 1.4), stov: s => { x.globalAlpha *= .7; x.beginPath(); x.arc(0, 0, s * .7, 0, 7); x.fill(); }, sol: s => { x.beginPath(); x.arc(0, 0, s * .7, 0, 7); x.fill(); },
+    skall(s) { x.beginPath(); x.moveTo(-s, 0); x.lineTo(-s * .4, -s * .7); x.lineTo(0, -s * .1); x.lineTo(s * .5, -s * .8); x.lineTo(s, 0); x.quadraticCurveTo(0, s * 1.3, -s, 0); x.fill(); },
     slim(s) { x.beginPath(); x.arc(0, 0, s * .8, 0, 7); x.fill(); x.globalAlpha *= .6; x.fillStyle = "#fff"; x.beginPath(); x.arc(-s * .25, -s * .25, s * .2, 0, 7); x.fill(); },
     drops(s) { x.beginPath(); x.moveTo(-s * 1.7, -s * .7); x.lineTo(-s * .6, 0); x.lineTo(-s * 1.7, s * .7); x.moveTo(s * 1.7, -s * .7); x.lineTo(s * .6, 0); x.lineTo(s * 1.7, s * .7); x.fill(); x.beginPath(); x.arc(0, 0, s, 0, 7); x.fill(); }
   };
@@ -92,7 +94,7 @@ function flyr() {
 function titter() {
   const f = TEMAER[L.tema].figurer.titter; if (!L.anim || !f) return;
   $("bunn").querySelector(".titter")?.remove();
-  const d = document.createElement("div"); d.className = "titter"; d.innerHTML = f; $("bunn").append(d); d.onanimationend = ev => ev.target === d && d.remove();
+  const d = document.createElement("div"); d.className = "titter"; d.innerHTML = f + (TEMAER[L.tema].slutttekst ? `<strong class="slutttekst">${TEMAER[L.tema].slutttekst}</strong>` : ""); $("bunn").append(d); d.onanimationend = ev => ev.target === d && d.remove();
 }
 
 /* ---------- TEMA ---------- */
@@ -212,7 +214,7 @@ function stengt() {
   lyd.stengt(); oppdater(`${t.stengt} ${p.navn} får 0 poeng.`);
   const min = okt; setTimeout(() => {
     if (min !== okt || S.fase !== "stopp" || S.oppe) return;
-    const l = document.createElement("div"); l.className = "lokk"; l.innerHTML = (t.figurer.titter ? `<div class="figur">${t.figurer.titter}</div>` : "") + `<b>Stengt!</b>`; $("boks").append(l);
+    const l = document.createElement("div"); l.className = "lokk"; l.innerHTML = (t.lokkfigur ? t.lokkfigur(t) : t.figurer.titter ? `<div class="figur">${t.figurer.titter}</div>` : "") + `<b>Stengt!</b>`; $("boks").append(l);
     if (L.anim) { FX.regn(t.feirbiter, 130); flyr(); }
   }, L.anim && !hopp ? 650 : 0);
   selvVidere();
@@ -395,7 +397,7 @@ function ferdig(v) {
     <div class="panel"><div class="rull"><table><thead><tr><th>Spiller</th>${S.runder > 1 ? kol.map(i => `<th>R${i + 1}</th>`).join("") : ""}<th>Sum</th>${eks.map(i => `<th>Ekstra ${i + 1}</th>`).join("")}</tr></thead><tbody>${rang.map(p => `<tr><td>${e(p.navn)}</td>${S.runder > 1 ? kol.map(i => `<td>${p.poeng[i]}</td>`).join("") : ""}<td class="sum">${sumPoeng(p)}</td>${eks.map(i => `<td>${p.ekstra[i] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
     <div class="toknapper"><button class="stor" id="igjen">Spill igjen<small>${alene ? "Samme spiller, " : "Samme spillere, "}${L.boks === "overrask" ? "nytt tema" : "samme boks"}</small></button><button class="stor to" id="endre">Endre innstillinger<small>Spillere, boks og runder</small></button></div>`;
   $("spill").hidden = true; $("slutt").hidden = false; scrollTo(0, 0); $("igjen").focus({ preventScroll: true }); lyd.seier(); if (L.anim) { FX.regn(TEMAER[L.tema].feirbiter, 150); flyr(); }
-  $("igjen").onclick = () => nyttSpill(S.spillere); $("endre").onclick = tilOppsett;
+  $("igjen").onclick = () => { $("igjen").blur(); nyttSpill(S.spillere); }; $("endre").onclick = tilOppsett;
 }
 function visStat() {
   const n = x => x == null ? "–" : x;
