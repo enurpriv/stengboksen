@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "0.2";
+const VERSJON = "0.3";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -172,7 +172,7 @@ function nyttSpill(spillere) {
   $("oppsett").hidden = $("slutt").hidden = true; $("spill").hidden = false; scrollTo(0, 0); nyTur();
 }
 function nyTur() {
-  const fra = bordplasser(); hopp = false; Object.assign(S, { oppe: ALLE, valgt: 0, kast: [], sum: 0, fase: "kast", replikk: "", tips: 0 });
+  const fra = bordplasser(); hopp = false; S.tur = (S.tur || 0) + 1; Object.assign(S, { oppe: ALLE, valgt: 0, kast: [], sum: 0, fase: "kast", replikk: "", tips: 0 });
   $("boks").querySelector(".lokk")?.remove(); $("bunn").querySelector(".titter")?.remove();
   tegnBrikker(); tegnBord(); oppdater(`${naa().navn} kaster.`); dreiBordet(fra);
   if (naa().maskin) maskintur();
@@ -215,16 +215,16 @@ function stengt() {
   selvVidere();
 }
 // Etter maskinens tur går spillet videre av seg selv
-async function selvVidere() { if (!naa().maskin) return; const min = okt, tur = naa(), nr = S.runde + "/" + S.ekstra; hopp = false; await vent(S.oppe ? 3200 : 4600); if (min === okt && S.fase === "stopp" && tur === naa() && nr === S.runde + "/" + S.ekstra) neste(); }
+async function selvVidere() { if (!naa().maskin) return; const min = okt, tur = S.tur; hopp = false; await vent(S.oppe ? 3200 : 4600); if (min === okt && tur === S.tur) neste(); }
 
 async function maskintur() {
-  const min = okt;
+  const min = okt, tur = S.tur, slutt = () => min !== okt || tur !== S.tur; // ferdig så snart turen er gått videre til en annen
   await vent(1000);
-  while (min === okt && S.fase === "kast") {
+  while (!slutt() && S.fase === "kast") {
     if (!await kast(velgAntall(S.oppe, S.niva))) return;
-    await vent(900); if (min !== okt) return;
+    await vent(900); if (slutt()) return;
     const m = velgTrekk(S.oppe, S.sum, S.niva); S.valgt = m; oppdater(`${S.sum}: ${naa().navn} tar ${brikker(m).join(" og ")}.`);
-    await vent(800); if (min !== okt) return;
+    await vent(800); if (slutt()) return;
     leggNed(m); await vent(1250);
   }
 }
@@ -232,7 +232,7 @@ function neste() {
   if (S.fase !== "stopp") return; ventere.slice().forEach(f => f()); S.pos++;
   if (S.pos < S.rekke.length) return nyTur();
   S.pos = 0; const vises = S.spillere.map(p => p.oppe); S.spillere.forEach(p => { p.oppe = ALLE; }); // ny runde: alle brikker opp igjen
-  if (!S.ekstra && ++S.runde < S.runder) { if (S.rekke.length > 2) S.rekke.push(S.rekke.shift()); return nyTur(); } // ny spiller starter hver runde. Er de to, går turen bare fram og tilbake
+  if (!S.ekstra && ++S.runde < S.runder) return nyTur(); // samme rekkefølge i alle runder, som rundt et bord
   const v = vinnere();
   if (v.length > 1 && S.ekstra < 3) { S.ekstra++; S.rekke = v.map(p => p.i); S.spillere.forEach((p, i) => { if (!v.includes(p)) p.oppe = vises[i]; }); return nyTur(); }
   ferdig(v);
@@ -247,21 +247,22 @@ function vinnere() {
 /* ---------- BORDET: de andre spillernes små bokser ---------- */
 // De andre i den rekkefølgen de skal spille, så den som er neste, alltid sitter først (til venstre)
 function deAndre() {
-  const nesteRunde = S.ekstra || S.rekke.length < 3 ? S.rekke : [...S.rekke.slice(1), S.rekke[0]];
-  const ko = [...S.rekke.slice(S.pos + 1), ...nesteRunde, ...S.spillere.map(p => p.i)];
+  const ko = [...S.rekke.slice(S.pos + 1), ...S.rekke, ...S.spillere.map(p => p.i)];
   return [...new Set(ko)].filter(i => i !== naa().i).map(i => S.spillere[i]);
 }
 const visSum = q => sumPoeng(q) + (q.ekstra.length ? " + " + q.ekstra.reduce((a, b) => a + b, 0) : "");
+// En prikk per runde, fylt når spilleren har hatt turen sin
+const turer = q => S.runder < 2 ? "" : `<small class="turer" role="img" aria-label="${q.poeng.length} av ${S.runder} turer spilt">${Array.from({ length: S.runder }, (_, i) => `<i class="${i < q.poeng.length ? "spilt" : ""}"></i>`).join("")}</small>`;
 let bordet = "";
 function tegnBordet() {
   const p = naa(), andre = deAndre();
-  $("hvem").innerHTML = `${fjes(p.i, p.maskin)}<span>${e(p.navn)}</span><b>${visSum(p)}</b>${S.replikk ? `<div class="boble">${e(S.replikk)}</div>` : ""}`;
+  $("hvem").innerHTML = `${fjes(p.i, p.maskin)}<span>${e(p.navn)}</span><b>${visSum(p)}</b>${turer(p)}${S.replikk ? `<div class="boble">${e(S.replikk)}</div>` : ""}`;
   $("skilt").textContent = S.ekstra ? `Ekstrarunde ${S.ekstra}` : S.runder > 1 ? `Runde ${S.runde + 1} av ${S.runder}` : "1 runde";
   $("spill").dataset.n = S.spillere.length;
   const html = andre.map((q, i) => {
     const igjen = brikker(q.oppe), ute = S.ekstra && !S.rekke.includes(q.i), neste = !i && (S.pos < S.rekke.length - 1 || !S.ekstra && S.runde < S.runder - 1);
     return `<div class="mini plass${i}${ute ? " ute" : ""}" data-i="${q.i}" role="group" aria-label="${e(q.navn)}, sum ${visSum(q)}. ${igjen.length ? "Står oppe: " + igjen.join(", ") : "Boksen er stengt"}">
-      <div class="mnavn">${fjes(q.i, q.maskin)}<span>${e(q.navn)}</span><b>${visSum(q)}</b></div>
+      <div class="mnavn">${fjes(q.i, q.maskin)}<span>${e(q.navn)}</span><b>${visSum(q)}</b>${turer(q)}</div>
       <div class="mbrett">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<i class="${q.oppe & bit(n) ? "" : "brukt"}">${n}</i>`).join("")}${q.oppe ? "" : "<em>Stengt!</em>"}</div>${neste ? `<div class="nestelapp">Neste</div>` : ""}</div>`;
   }).join("");
   if (html !== bordet) $("tavle").innerHTML = bordet = html; // tegnes bare når noe er endret, så dreiingen ikke avbrytes

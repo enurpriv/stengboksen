@@ -113,9 +113,11 @@ main{max-width:1000px;margin:0 auto;padding:4px 14px 28px}
 .mbrett em{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;font:400 17px/1 Tall,sans-serif;background:var(--skilt);color:var(--skiltink);border-radius:7px;padding:5px 10px 6px;rotate:-5deg}
 .nestelapp{position:absolute;right:8px;bottom:-9px;background:#f2b632;color:#2a2118;border-radius:99px;font-size:13px;font-weight:800;line-height:1;padding:4px 9px 5px;z-index:2}
 #spill[data-n="4"] .mbrett{grid-template-columns:repeat(5,minmax(0,1fr))}
-#spill[data-n="4"] .mnavn{grid-template-columns:auto minmax(0,1fr);padding-right:6px}#spill[data-n="4"] .mnavn span{grid-column:1/-1;order:-1;padding-left:4px}#spill[data-n="4"] .mnavn .fjes{width:22px;height:22px}
-#hvem{display:flex;align-items:center;gap:7px;position:relative;background:var(--panel);color:var(--pink);border-radius:99px;padding:3px 13px 3px 4px;font:800 16px/1.2 Tekst,sans-serif;text-align:left}
-#hvem .fjes{width:32px;height:32px}#hvem>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hvem b{font:400 23px/1 Tall,sans-serif;white-space:nowrap}
+#spill[data-n="4"] .mnavn .turer{grid-column:auto;gap:2px;padding:0}#spill[data-n="4"] .mnavn .turer i{width:7px;height:7px;border-width:1.5px}#spill[data-n="4"] .mnavn{grid-template-columns:auto minmax(0,1fr) auto;padding-right:6px}#spill[data-n="4"] .mnavn span{grid-column:1/-1;order:-1;padding-left:4px}#spill[data-n="4"] .mnavn .fjes{width:22px;height:22px}
+.turer{display:flex;gap:4px;grid-column:1/-1;justify-content:center;padding:1px 0 2px}
+.turer i{width:9px;height:9px;border-radius:50%;border:2px solid var(--pink)}.turer i.spilt{background:var(--pink)}
+#hvem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 8px;position:relative;background:var(--panel);color:var(--pink);border-radius:99px;padding:3px 13px 3px 4px;font:800 16px/1.2 Tekst,sans-serif;text-align:left}
+#hvem .fjes,#hvem b{grid-row:1/span 2}#hvem .fjes{width:32px;height:32px}#hvem b{grid-column:3}#hvem .turer{grid-area:2/2;justify-content:start}#hvem .turer i{width:8px;height:8px}#hvem>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hvem b{font:400 23px/1 Tall,sans-serif;white-space:nowrap}
 .levende #hvem .fjes{animation:vugg 1.1s ease-in-out infinite alternate}
 @keyframes vugg{from{rotate:-6deg}to{rotate:6deg}}
 .bord:has(+ #maal:not([hidden])){padding-bottom:30px}
@@ -282,7 +284,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
   #tavle{display:contents}.boks{grid-area:boks}#melding{grid-area:melding}.handling{grid-area:handling}.sek{grid-area:sek}
   .mini.plass0{grid-area:venstre}.mini.plass1{grid-area:topp}.mini.plass2,#spill[data-n="3"] .mini.plass1{grid-area:hoyre}
   .mini{align-self:center}
-  #spill .mini .mnavn{grid-template-columns:auto minmax(0,1fr);padding:5px 8px}#spill .mini .mnavn span{grid-column:1/-1;order:-1;padding:0;white-space:normal;font-size:15px}#spill .mini .mnavn b{font-size:24px}#spill .mini .mnavn .fjes{width:30px;height:30px}
+  #spill .mini .mnavn .turer{grid-column:auto;gap:3px}#spill .mini .mnavn .turer i{width:9px;height:9px;border-width:2px}#spill .mini .mnavn{grid-template-columns:auto minmax(0,1fr) auto;padding:5px 8px}#spill .mini .mnavn span{grid-column:1/-1;order:-1;padding:0;white-space:normal;font-size:15px}#spill .mini .mnavn b{font-size:24px}#spill .mini .mnavn .fjes{width:30px;height:30px}
   #spill .mini .mbrett{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px}#spill .mini .mbrett i{font-size:21px;line-height:36px}
   #spill[data-n="4"] .mini.plass1{flex-direction:row;justify-self:center;width:min(100%,460px)}#spill[data-n="4"] .mini.plass1 .mnavn{flex:0 0 38%}#spill[data-n="4"] .mini.plass1 .mbrett{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:6px}#spill[data-n="4"] .mini.plass1 .mbrett i{font-size:16px;line-height:30px}
 }
@@ -368,9 +370,9 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <h3>Én terning</h3>
 <p>Når 7, 8 og 9 ligger nede, kan du velge om du vil kaste én eller to terninger.</p>
 <h3>Hvem vinner</h3>
-<p>Du velger 1, 3 eller 5 runder. Alle får like mange turer, også om noen stenger boksen, og er dere flere enn to, starter en ny spiller hver runde. Lavest sum vinner. Står det likt på topp, spiller de en ekstrarunde. Etter tre like ekstrarunder deler de seieren.</p>
+<p>Du velger 1, 3 eller 5 runder. Alle får like mange turer, også om noen stenger boksen, og rekkefølgen er den samme hele spillet, som rundt et bord. Lavest sum vinner. Står det likt på topp, spiller de en ekstrarunde. Etter tre like ekstrarunder deler de seieren.</p>
 <h3>Bordet</h3>
-<p>Den store boksen tilhører den som spiller. De andre har hver sin lille boks, der brukte brikker er grå og de som står igjen, er tydelige. Neste spiller sitter til venstre og flytter inn i midten når turen skifter. På en smal skjerm står de små boksene på rad over den store. I en ny runde reiser alle brikkene seg igjen.</p>
+<p>Den store boksen tilhører den som spiller. De andre har hver sin lille boks, der brukte brikker er grå og de som står igjen, er tydelige. Neste spiller sitter til venstre og flytter inn i midten når turen skifter. På en smal skjerm står de små boksene på rad over den store. I en ny runde reiser alle brikkene seg igjen. Prikkene ved navnet viser hvor mange turer hver spiller har hatt.</p>
 <p>I siste runde står det nederst i boksen hvor få poeng som trengs for å ta ledelsen eller vinne.</p>
 <h3>Med tastatur</h3>
 <p>Tast 1 til 9 for å velge brikker, og Enter for den store knappen.</p>
