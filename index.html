@@ -67,13 +67,17 @@ main{max-width:1000px;margin:0 auto;padding:4px 14px 28px}
 .valg button,.brikkevalg button{border:2px solid var(--linje);background:transparent;border-radius:12px;min-height:46px;padding:6px 14px;font-weight:700}
 .valg button[aria-pressed=true],.brikkevalg button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .valg.tall button{flex:1;font:400 24px/1 Tall,sans-serif;min-height:54px}
-#temaer{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+#temaer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){#temaer{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tema{border:3px solid transparent;border-radius:16px;padding:0;background:var(--linje);overflow:hidden;text-align:left;position:relative}
 .tema .bilde{display:block;height:74px;overflow:hidden;position:relative;background:var(--bak)}
 .tema .bilde svg{width:100%;height:100%;display:block}
-.tema .mini{position:absolute;left:50%;bottom:9px;translate:-50% 0;display:flex;gap:3px;padding:5px;background:var(--filt);border:4px solid var(--kant);border-radius:7px}
-.tema .mini i{width:17px;height:25px;border-radius:4px;background:var(--br);color:var(--brink);font:400 14px/25px Tall,sans-serif;text-align:center}
+.tema .prove{position:absolute;left:50%;bottom:9px;translate:-50% 0;display:flex;gap:3px;padding:5px;background:var(--filt);border:4px solid var(--kant);border-radius:7px}
+.tema .prove i{width:17px;height:25px;border-radius:4px;background:var(--br);color:var(--brink);font:400 14px/25px Tall,sans-serif;text-align:center}
 .tema b{display:block;padding:7px 10px 8px;font-weight:800;line-height:1.15;color:#2a2320}
+.tema.overrask{grid-column:1/-1}.tema.overrask .bilde{display:flex;background:none;height:84px}.tema.overrask .bilde>span:not(.prove){flex:1;background:var(--bak)}
+.tema.overrask .prove{--filt:#2a2320;--kant:#f2b632;--br:#f2b632;--brink:#2a2118;bottom:20px}.tema.overrask .prove i{width:24px;height:32px;font-size:20px;line-height:32px}
+.tema small{display:block;font-weight:600;font-size:14px}
 .tema[aria-pressed=true]{border-color:var(--pink)}
 .tema[aria-pressed=true] b{background:var(--pink);color:#fff}
 .spiller{border-top:2px solid var(--linje);padding:14px 0;display:grid;gap:10px}
@@ -410,8 +414,9 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <p>Trykk «Hopp over» for å se resultatet av maskinens tur med en gang.</p>
 </div>
 <div class="fane" data-p="temaer" hidden>
+<p>Med «Overrask meg» trekker spillet et nytt tema for hvert spill, aldri det samme to ganger på rad. Temaet er det samme gjennom hele spillet. Vil du ha en bestemt boks, trykker du på den, og valget huskes til neste gang.</p>
 <ul>
-<li><b>Treboks:</b> ren boks med grønn filt og vanlige terninger.</li>
+<li><b>Treboks:</b> ren boks med grønn filt og vanlige terninger. Den er ikke med i trekningen, så den må du velge selv.</li>
 <li><b>Pirater, Romferd, Jungel, Monstre og Godteri:</b> boks, brikker, terninger, bakgrunn, lyder og figurer hører til temaet. Figurene kan dukke opp når du legger ned brikker, står fast eller stenger boksen.</li>
 </ul>
 <h3>Animasjoner</h3>

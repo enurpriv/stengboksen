@@ -1,15 +1,18 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "0.3";
+const VERSJON = "0.4";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ---------- LAGRING (bare på denne enheten) ---------- */
 const NOKKEL = "stengboksen-v1";
 const rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const L = { antall: 2, runder: 3, niva: 1, tema: "treboks", anim: !rolig, lyd: true, plasser: [], profiler: [] };
+const L = { antall: 2, runder: 3, niva: 1, boks: "overrask", tema: "", anim: !rolig, lyd: true, plasser: [], profiler: [] };
 try { Object.assign(L, JSON.parse(localStorage.getItem(NOKKEL)) || {}); } catch { }
-if (!TEMAER[L.tema]) L.tema = "treboks";
+// boks = det som er valgt («overrask» eller et tema). tema = det som vises nå.
+const trekkTema = () => tilf(Object.keys(TEMAER).filter(t => t !== "treboks" && t !== L.tema)); // aldri det samme to ganger på rad
+if (!TEMAER[L.boks]) L.boks = "overrask"; else L.tema = L.boks;
+if (!TEMAER[L.tema]) L.tema = trekkTema();
 const lagre = () => { try { localStorage.setItem(NOKKEL, JSON.stringify(L)); } catch { } };
 const likt = (a, b) => a.trim().toLocaleLowerCase("no") === b.trim().toLocaleLowerCase("no");
 const finnProfil = navn => L.profiler.find(p => likt(p.navn, navn));
@@ -126,13 +129,13 @@ function visOppsett() {
       ${ledige.length ? `<div class="brikkevalg">${ledige.map(q => `<button data-profil="${e(q.navn)}">${e(q.navn)}</button>`).join("")}</div>` : ""}${type}
       <div class="brikkevalg" role="group" aria-label="Hjelp"><p class="merkelapp" style="align-self:center">Hjelp:</p>${knapper(Object.entries(HJELP), p.hjelp, "hjelp")}</div></div>`;
   }).join("");
-  $("temaer").innerHTML = Object.entries(TEMAER).map(([k, t]) => `<button class="tema" data-velgtema="${k}" aria-pressed="${k === L.tema}" title="${e(t.om)}"><span class="bilde" data-t="${k}">${t.bak}<span class="mini"><i>1</i><i>2</i><i>3</i></span></span><b>${t.navn}</b></button>`).join("");
+  $("temaer").innerHTML = `<button class="tema overrask" data-velgtema="overrask" aria-pressed="${L.boks === "overrask"}"><span class="bilde">${Object.entries(TEMAER).slice(1).map(([k, t]) => `<span data-t="${k}">${t.bak}</span>`).join("")}<span class="prove"><i>?</i><i>?</i><i>?</i></span></span><b>Overrask meg<small>Nytt tema for hvert spill</small></b></button>` + Object.entries(TEMAER).map(([k, t]) => `<button class="tema" data-velgtema="${k}" aria-pressed="${k === L.boks}" title="${e(t.om)}"><span class="bilde" data-t="${k}">${t.bak}<span class="prove"><i>1</i><i>2</i><i>3</i></span></span><b>${t.navn}</b></button>`).join("");
   visLyd();
 }
 $("oppsett").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b || b.id === "start") return; const d = b.dataset, i = +(b.closest(".spiller")?.dataset.i ?? 0), p = L.plasser[i];
   if (d.antall) L.antall = +d.antall; else if (d.runder) L.runder = +d.runder; else if (d.niva) L.niva = +d.niva;
-  else if (d.velgtema) { L.tema = d.velgtema; settTema(); flyr(); } else if (d.type) p.maskin = d.type === "r"; else if (d.hjelp) p.hjelp = d.hjelp;
+  else if (d.velgtema) { L.boks = d.velgtema; if (TEMAER[L.boks]) L.tema = L.boks; settTema(); flyr(); } else if (d.type) p.maskin = d.type === "r"; else if (d.hjelp) p.hjelp = d.hjelp;
   else if ("nytt" in d) p.mnavn = nyttMaskinnavn(); else if (d.profil) { p.navn = d.profil; p.hjelp = finnProfil(d.profil)?.hjelp || p.hjelp; }
   $("oppFeil").textContent = ""; lagre(); lyd.pip();
   const sted = Object.entries(d)[0]; visOppsett(); // fokus tilbake til samme knapp etter ny tegning
@@ -167,14 +170,14 @@ $("start").onclick = () => {
   }));
 };
 function nyttSpill(spillere) {
-  okt++; hopp = false; FX.stopp(); lagre();
+  okt++; hopp = false; FX.stopp(); if (L.boks === "overrask") L.tema = trekkTema(); settTema(); lagre();
   S = { spillere: spillere.map(p => ({ ...p, poeng: [], ekstra: [], stengt: 0, oppe: ALLE })), runder: L.runder, niva: L.niva, runde: 0, ekstra: 0, rekke: spillere.map((_, i) => i), pos: 0, midten: null }; bordet = ""; $("tavle").innerHTML = "";
   $("oppsett").hidden = $("slutt").hidden = true; $("spill").hidden = false; scrollTo(0, 0); nyTur();
 }
 function nyTur() {
   const fra = bordplasser(); hopp = false; S.tur = (S.tur || 0) + 1; Object.assign(S, { oppe: ALLE, valgt: 0, kast: [], sum: 0, fase: "kast", replikk: "", tips: 0 });
   $("boks").querySelector(".lokk")?.remove(); $("bunn").querySelector(".titter")?.remove();
-  tegnBrikker(); tegnBord(); oppdater(`${naa().navn} kaster.`); dreiBordet(fra);
+  tegnBrikker(); tegnBord(); oppdater(`${S.tur === 1 && L.boks === "overrask" ? `Temaet ble ${TEMAER[L.tema].navn}! ` : ""}${naa().navn} kaster.`); dreiBordet(fra);
   if (naa().maskin) maskintur();
 }
 async function kast(n) {
