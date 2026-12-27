@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "0.5";
+const VERSJON = "0.6";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -393,7 +393,7 @@ function ferdig(v) {
   const rang = S.spillere.slice().sort((a, b) => sumPoeng(a) - sumPoeng(b) || v.includes(b) - v.includes(a)), kol = Array.from({ length: S.runder }, (_, i) => i), eks = Array.from({ length: S.ekstra }, (_, i) => i);
   $("slutt").innerHTML = `<div class="panel vinner">${v.map(p => fjes(p.i, p.maskin)).join("")}<h2>${alene ? `${sumPoeng(v[0])} poeng` : `${e(liste(v.map(p => p.navn)))} vant!`}</h2><p>${alene ? e(nytt || "Skriv navn neste gang, så husker spillet rekorden din.") : v.length > 1 ? "Helt likt. Dere deler seieren!" : S.ekstra ? "Avgjort i ekstrarunde." : `${sumPoeng(v[0])} poeng. Lavest vinner.`}</p></div>
     <div class="panel"><div class="rull"><table><thead><tr><th>Spiller</th>${S.runder > 1 ? kol.map(i => `<th>R${i + 1}</th>`).join("") : ""}<th>Sum</th>${eks.map(i => `<th>Ekstra ${i + 1}</th>`).join("")}</tr></thead><tbody>${rang.map(p => `<tr><td>${e(p.navn)}</td>${S.runder > 1 ? kol.map(i => `<td>${p.poeng[i]}</td>`).join("") : ""}<td class="sum">${sumPoeng(p)}</td>${eks.map(i => `<td>${p.ekstra[i] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-    <button class="stor" id="igjen">Spill igjen</button><div class="sek"><button class="lett" id="endre">Bytt spillere eller boks</button></div>`;
+    <div class="toknapper"><button class="stor" id="igjen">Spill igjen<small>${alene ? "Samme spiller, " : "Samme spillere, "}${L.boks === "overrask" ? "nytt tema" : "samme boks"}</small></button><button class="stor to" id="endre">Endre innstillinger<small>Spillere, boks og runder</small></button></div>`;
   $("spill").hidden = true; $("slutt").hidden = false; scrollTo(0, 0); $("igjen").focus({ preventScroll: true }); lyd.seier(); if (L.anim) { FX.regn(TEMAER[L.tema].feirbiter, 150); flyr(); }
   $("igjen").onclick = () => nyttSpill(S.spillere); $("endre").onclick = tilOppsett;
 }
