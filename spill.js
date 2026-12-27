@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "0.7";
+const VERSJON = "1.0";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

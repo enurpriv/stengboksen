@@ -1,8 +1,8 @@
 # Steng boksen
 
-**Adresse:** https://enurpriv.github.io/stengboksen/ (når repoet er offentlig og Pages er slått på)
-**Delekopi (uten spor av GitHub):** https://stengboksen.enurr.workers.dev (når hemmelighetene er lagt inn)
-**Versjon:** 0.7 (under utvikling. 1.0 blir den første versjonen som er klar til å vises fram)
+**Adresse:** https://enurpriv.github.io/stengboksen/
+**Delekopi (uten spor av GitHub):** https://stengboksen.enurr.workers.dev (oppdateres av seg selv når en ny versjon flettes)
+**Versjon:** 1.0
 
 ## Hva programmet gjør
 Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Når ingen brikker passer, er de som står igjen, poengene dine. Lavest sum vinner.
@@ -31,6 +31,10 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 Navn, statistikk og valg ligger bare i nettleseren på enheten. Bare delekopien teller besøk (Cloudflare Web Analytics), og hjelpen der sier fra om det.
 
 ## Status
+Versjon 1.0 (27.12.2026): første versjon som deles. Samme innhold som 0.7.
+
+Mulig senere: temaene Havbunnen og Ridderborg, og sesongtemaer.
+
 Versjon 0.7 (27.12.2026): tre nye temaer, Trollskogen, Dinosaurer og Spillehall.
 
 Versjon 0.6 (27.12.2026): to like tydelige knapper etter spillet, «Spill igjen» og «Endre innstillinger».
