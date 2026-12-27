@@ -1,2 +1,35 @@
-# stengboksen
-Steng boksen (Shut the box): terningspill for små og store
+# Steng boksen
+
+**Adresse:** https://enurpriv.github.io/stengboksen/ (når repoet er offentlig og Pages er slått på)
+**Delekopi (uten spor av GitHub):** https://stengboksen.enurr.workers.dev (når hemmelighetene er lagt inn)
+**Versjon:** 0.1 (under utvikling. 1.0 blir den første versjonen som er klar til å vises fram)
+
+## Hva programmet gjør
+Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Når ingen brikker passer, er de som står igjen, poengene dine. Lavest sum vinner.
+
+- **1 til 4 spillere** på samme skjerm, i en valgfri blanding av mennesker og maskiner. Alene spiller du mot din egen rekord.
+- **Navn og kallenavn** huskes, kan brukes igjen og får egen statistikk. Maskinen finner på sine egne navn.
+- **Hjelp per spiller:** mye (prikker, brikker som lyser, tips), litt eller ingen, så små og store kan spille sammen.
+- **Maskinen har tre nivåer:** Lett, Middels og Vrien. Vrien har regnet ut alle stillinger og velger det som er best i snitt. Terningene er like tilfeldige for alle.
+- **1, 3 eller 5 runder.** Alle får like mange turer. Ekstrarunde ved likt på topp.
+- **Seks bokser:** ren treboks, pirater, romferd, jungel, monstre og godteri. Animasjoner og lyd kan slås av.
+- **Hjelp:** gul «?» øverst til høyre, med statistikk, tips, personvern og 💬 Gi tilbakemelding.
+
+## Filer
+| Fil | Hva den er |
+| --- | --- |
+| `index.html` | Siden, hjelpen, fargene og utseendet |
+| `logikk.js` | Reglene, terningene og maskinens hjerne |
+| `temaer.js` | Tegningene, figurene, ordene og lydvalgene i hvert tema, og maskinens navn |
+| `spill.js` | Spillets gang, tegning, lyd, statistikk og tilbakemelding |
+| `tall.woff2`, `tekst.woff2` | Skrifttypene Lilita One og Nunito, se `skrifttyper-lisens.txt` |
+| `manifest.json`, `sw.js`, ikonene | Gjør at spillet kan installeres som app og virker uten nett |
+| `.github/workflows/del-cloudflare.yml` | Lager en ren delekopi og legger den ut på Cloudflare når spillet endres |
+
+## Lagring og besøkstelling
+Navn, statistikk og valg ligger bare i nettleseren på enheten. Bare delekopien teller besøk (Cloudflare Web Analytics), og hjelpen der sier fra om det.
+
+## Status
+Versjon 0.1 (27.12.2026): første spillbare versjon, til utprøving.
+
+Del av Runes programsamling, se startsiden https://enurpriv.github.io
