@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "1.0";
+const VERSJON = "1.1";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -413,7 +413,7 @@ $("statInnhold").addEventListener("click", ev => {
 $("statKnapp").onclick = () => { visStat(); $("stat").showModal(); };
 
 /* ---------- HJELP ---------- */
-$("sig").textContent = $("bunnsig").textContent = `Et Enur-spill · versjon ${VERSJON}`;
+$("sig").textContent = `Et Enur-spill · versjon ${VERSJON}`;
 document.querySelector(".faner").addEventListener("click", ev => {
   const b = ev.target.closest("[data-f]"); if (!b) return;
   document.querySelectorAll(".faner button").forEach(k => k.setAttribute("aria-selected", k === b)); document.querySelectorAll(".fane").forEach(p => { p.hidden = p.dataset.p !== b.dataset.f; p.scrollTop = 0; });
