@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/stengboksen/ (når repoet er offentlig og Pages er slått på)
 **Delekopi (uten spor av GitHub):** https://stengboksen.enurr.workers.dev (når hemmelighetene er lagt inn)
-**Versjon:** 0.1 (under utvikling. 1.0 blir den første versjonen som er klar til å vises fram)
+**Versjon:** 0.2 (under utvikling. 1.0 blir den første versjonen som er klar til å vises fram)
 
 ## Hva programmet gjør
 Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Når ingen brikker passer, er de som står igjen, poengene dine. Lavest sum vinner.
@@ -12,6 +12,7 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 - **Hjelp per spiller:** mye (prikker, brikker som lyser, tips), litt eller ingen, så små og store kan spille sammen.
 - **Maskinen har tre nivåer:** Lett, Middels og Vrien. Vrien har regnet ut alle stillinger og velger det som er best i snitt. Terningene er like tilfeldige for alle.
 - **1, 3 eller 5 runder.** Alle får like mange turer. Ekstrarunde ved likt på topp.
+- **Som rundt et bord:** de andre spillerne har hver sin lille boks med brukte brikker i grått. Neste spiller glir inn i midten når turen skifter.
 - **Seks bokser:** ren treboks, pirater, romferd, jungel, monstre og godteri. Animasjoner og lyd kan slås av.
 - **Hjelp:** gul «?» øverst til høyre, med statistikk, tips, personvern og 💬 Gi tilbakemelding.
 
@@ -30,6 +31,8 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 Navn, statistikk og valg ligger bare i nettleseren på enheten. Bare delekopien teller besøk (Cloudflare Web Analytics), og hjelpen der sier fra om det.
 
 ## Status
+Versjon 0.2 (27.12.2026): de andre spillernes små bokser rundt den store, bordet dreier når turen skifter, og siste runde viser hva som må til for å lede.
+
 Versjon 0.1 (27.12.2026): første spillbare versjon, til utprøving.
 
 Del av Runes programsamling, se startsiden https://enurpriv.github.io
