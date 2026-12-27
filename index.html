@@ -67,7 +67,7 @@ main{max-width:1000px;margin:0 auto;padding:4px 14px 28px}
 .valg button,.brikkevalg button{border:2px solid var(--linje);background:transparent;border-radius:12px;min-height:46px;padding:6px 14px;font-weight:700}
 .valg button[aria-pressed=true],.brikkevalg button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .valg.tall button{flex:1;font:400 24px/1 Tall,sans-serif;min-height:54px}
-#temaer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#temaer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(min-width:600px){#temaer{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tema{border:3px solid transparent;border-radius:16px;padding:0;background:var(--linje);overflow:hidden;text-align:left;position:relative}
 .tema .bilde{display:block;height:74px;overflow:hidden;position:relative;background:var(--bak)}
@@ -78,8 +78,10 @@ main{max-width:1000px;margin:0 auto;padding:4px 14px 28px}
 .tema.overrask{grid-column:1/-1}.tema.overrask .bilde{display:flex;background:none;height:84px}.tema.overrask .bilde>span:not(.prove){flex:1;background:var(--bak)}
 .tema.overrask .prove{--filt:#2a2320;--kant:#f2b632;--br:#f2b632;--brink:#2a2118;bottom:20px}.tema.overrask .prove i{width:24px;height:32px;font-size:20px;line-height:32px}
 .tema small{display:block;font-weight:600;font-size:14px}
-.tema[aria-pressed=true]{border-color:var(--pink)}
-.tema[aria-pressed=true] b{background:var(--pink);color:#fff}
+/* Den valgte boksen: tykk grønn ramme, hake og «Valgt» */
+.tema[aria-pressed=true]{border-color:#1f7a4c;background:#1f7a4c;box-shadow:0 0 0 4px #1f7a4c}
+.tema[aria-pressed=true] b{background:#1f7a4c;color:#fff}
+.tema[aria-pressed=true]::after{content:"✓ Valgt";position:absolute;right:6px;bottom:5px;background:#fff;color:#1f5a3a;border-radius:99px;font-weight:800;font-size:15px;line-height:1;padding:6px 10px 7px}
 .spiller{border-top:2px solid var(--linje);padding:14px 0;display:grid;gap:10px}
 .spiller:first-child{border-top:0;padding-top:4px}.spiller:last-child{padding-bottom:0}
 .srad{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -107,24 +109,30 @@ main{max-width:1000px;margin:0 auto;padding:4px 14px 28px}
 #tavle:empty{display:none}
 .mini{position:relative;background:linear-gradient(var(--lys),var(--kant) 30%,var(--kant2));border-radius:14px;padding:6px;box-shadow:0 5px 10px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:5px}
 .mini.ute{opacity:.55}
-.mnavn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;background:var(--panel);color:var(--pink);border-radius:9px;padding:3px 8px 3px 4px}
-.mnavn .fjes{width:26px;height:26px}
-.mnavn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.25;font-weight:700}
-.mnavn b{font:400 19px/1 Tall,sans-serif;white-space:nowrap}
+.mnavn{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 6px;background:var(--panel);color:var(--pink);border-radius:9px;padding:4px 7px}
+.mnavn .fjes{width:22px;height:22px}
+.mnavn .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.25;font-weight:700}
+.mpoeng{grid-column:1/-1;display:flex;justify-content:space-around;text-align:center}
+.pf b{display:block;font:400 20px/1 Tall,sans-serif}.pf small{display:block;font-size:13px;line-height:1.15;font-weight:700}
+/* Poengene i den store boksen, på hver side av terningene */
+#poeng{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:space-between;padding:0 7px;pointer-events:none;z-index:4}
+#poeng .pf{background:var(--panel);color:var(--pink);border-radius:12px;padding:7px 4px 5px;width:62px;text-align:center}
+#poeng .pf b{font-size:29px}
 .mbrett{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;background:var(--filt);border-radius:9px;padding:5px;flex:1;align-content:center;box-shadow:inset 0 3px 7px rgba(0,0,0,.35)}
 .mbrett i{font:400 15px/24px Tall,sans-serif;text-align:center;border-radius:5px;background:var(--br);color:var(--brink)}
 .mbrett i.brukt{background:#8b8b8b;color:#5c5c5c;opacity:.6;box-shadow:none}
 .mbrett em{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;font:400 17px/1 Tall,sans-serif;background:var(--skilt);color:var(--skiltink);border-radius:7px;padding:5px 10px 6px;rotate:-5deg}
 .nestelapp{position:absolute;right:8px;bottom:-9px;background:#f2b632;color:#2a2118;border-radius:99px;font-size:13px;font-weight:800;line-height:1;padding:4px 9px 5px;z-index:2}
 #spill[data-n="4"] .mbrett{grid-template-columns:repeat(5,minmax(0,1fr))}
-#spill[data-n="4"] .mnavn .turer{grid-column:auto;gap:2px;padding:0}#spill[data-n="4"] .mnavn .turer i{width:7px;height:7px;border-width:1.5px}#spill[data-n="4"] .mnavn{grid-template-columns:auto minmax(0,1fr) auto;padding-right:6px}#spill[data-n="4"] .mnavn span{grid-column:1/-1;order:-1;padding-left:4px}#spill[data-n="4"] .mnavn .fjes{width:22px;height:22px}
+#spill[data-n="4"] .mnavn{padding:4px 5px}#spill[data-n="4"] .mnavn .n{font-size:13px}
+#spill[data-n="2"] .mnavn{grid-template-columns:auto minmax(0,1fr) auto auto;gap:3px 14px}#spill[data-n="2"] .mnavn>*{grid-column:auto}#spill[data-n="2"] .turer{order:1}#spill[data-n="2"] .mpoeng{order:2;gap:16px}
 .turer{display:flex;gap:4px;grid-column:1/-1;justify-content:center;padding:1px 0 2px}
 .turer i{width:9px;height:9px;border-radius:50%;border:2px solid var(--pink)}.turer i.spilt{background:var(--pink)}
-#hvem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 8px;position:relative;background:var(--panel);color:var(--pink);border-radius:99px;padding:3px 13px 3px 4px;font:800 16px/1.2 Tekst,sans-serif;text-align:left}
-#hvem .fjes,#hvem b{grid-row:1/span 2}#hvem .fjes{width:32px;height:32px}#hvem b{grid-column:3}#hvem .turer{grid-area:2/2;justify-content:start}#hvem .turer i{width:8px;height:8px}#hvem>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hvem b{font:400 23px/1 Tall,sans-serif;white-space:nowrap}
+#hvem{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 8px;position:relative;background:var(--panel);color:var(--pink);border-radius:99px;padding:3px 13px 3px 4px;font:800 16px/1.2 Tekst,sans-serif;text-align:left}
+#hvem .fjes{grid-row:1/span 2}#hvem .fjes{width:32px;height:32px}#hvem .turer{grid-area:2/2;justify-content:start}#hvem .turer i{width:8px;height:8px}#hvem>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .levende #hvem .fjes{animation:vugg 1.1s ease-in-out infinite alternate}
 @keyframes vugg{from{rotate:-6deg}to{rotate:6deg}}
-.bord:has(+ #maal:not([hidden])){padding-bottom:30px}
+.bord:has(~ #maal:not([hidden])){padding-bottom:30px}
 #maal{position:absolute;left:0;right:0;bottom:5px;margin:0 auto;width:max-content;max-width:96%;background:var(--panel);color:var(--pink);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:800;text-align:center;line-height:1.3;z-index:3}
 .boble{position:absolute;left:6px;top:calc(100% + 9px);z-index:12;background:#fff;color:#1c1c22;border-radius:14px;padding:7px 12px;font-size:15px;font-weight:800;width:max-content;max-width:min(230px,70vw);box-shadow:0 5px 14px rgba(0,0,0,.28)}
 .boble::before{content:"";position:absolute;left:16px;bottom:100%;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
@@ -277,7 +285,8 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 .tbtakk{text-align:center;padding:14px 0 6px}.tbtakk .hender{font-size:46px;line-height:1.1}
 .tbkn{display:flex;gap:8px;margin-top:8px}
 
-@media(max-width:359px){.topp h1{font-size:22px}}
+@media(max-width:599px){#spill{gap:8px}#spill[data-n="4"] .boks,#spill[data-n="3"] .boks{--bh:84px}#melding{min-height:62px;padding-block:6px;font-size:17px}}
+@media(max-width:359px){.kast{--s:54px}.bord{gap:22px}#maal{font-size:13px}#poeng{padding:0 4px}#poeng .pf{width:56px}#poeng .pf b{font-size:25px}.topp h1{font-size:22px}}
 @media(min-width:600px){.boks{--bh:128px;padding:0 20px 20px}.rekke{gap:8px;padding-inline:14px}.bord{height:190px;gap:52px}.kast{--s:88px}.prikker{grid-template-columns:repeat(3,8px);gap:4px}.prikker i{width:8px;height:8px}.mye .prikker{min-height:32px}.oyne i{width:22px;height:22px}.oyne i::after{width:10px;height:10px}.topp h1{font-size:34px}.flyr{width:160px}}
 /* Bred skjerm: neste spiller til venstre, så over, så til høyre */
 @media(min-width:700px) and (min-height:561px){
@@ -288,15 +297,17 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
   #tavle{display:contents}.boks{grid-area:boks}#melding{grid-area:melding}.handling{grid-area:handling}.sek{grid-area:sek}
   .mini.plass0{grid-area:venstre}.mini.plass1{grid-area:topp}.mini.plass2,#spill[data-n="3"] .mini.plass1{grid-area:hoyre}
   .mini{align-self:center}
-  #spill .mini .mnavn .turer{grid-column:auto;gap:3px}#spill .mini .mnavn .turer i{width:9px;height:9px;border-width:2px}#spill .mini .mnavn{grid-template-columns:auto minmax(0,1fr) auto;padding:5px 8px}#spill .mini .mnavn span{grid-column:1/-1;order:-1;padding:0;white-space:normal;font-size:15px}#spill .mini .mnavn b{font-size:24px}#spill .mini .mnavn .fjes{width:30px;height:30px}
+  #spill .mini .mnavn{grid-template-columns:auto minmax(0,1fr);gap:4px 7px;padding:7px 8px}#spill .mini .mnavn .n{white-space:normal;font-size:15px;line-height:1.15}#spill .mini .mnavn .mpoeng,#spill .mini .mnavn .turer{grid-column:1/-1;order:0;gap:4px}#spill .mini .pf b{font-size:25px}#spill .mini .mnavn .fjes{width:28px;height:28px}
+  #poeng{padding:0 14px;bottom:64px}#poeng .pf{width:86px;padding:9px 6px 7px}#poeng .pf b{font-size:42px}#poeng .pf small{font-size:15px}
   #spill .mini .mbrett{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px}#spill .mini .mbrett i{font-size:21px;line-height:36px}
   #spill[data-n="4"] .mini.plass1{flex-direction:row;justify-self:center;width:min(100%,460px)}#spill[data-n="4"] .mini.plass1 .mnavn{flex:0 0 38%}#spill[data-n="4"] .mini.plass1 .mbrett{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:6px}#spill[data-n="4"] .mini.plass1 .mbrett i{font-size:16px;line-height:30px}
 }
+@media(min-width:700px) and (max-width:939px) and (min-height:561px){.kast{--s:70px}.bord{gap:30px}#poeng{padding:0 8px}#poeng .pf{width:76px}#poeng .pf b{font-size:34px}}
 @media(min-width:940px) and (min-height:561px){#spill{--side:180px}#spill .mini .mbrett i{line-height:44px;font-size:25px}}
 /* Telefon som ligger på siden: boksen til venstre og knappene til høyre */
 @media(orientation:landscape) and (max-height:560px){
   #spill{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);max-width:none;grid-template-areas:"boks tavle" "boks melding" "boks handling" "boks sek";grid-template-rows:auto auto auto 1fr;align-items:start}
-  #tavle{grid-area:tavle;gap:6px;align-self:start}#melding{grid-area:melding;font-size:16px}.handling{grid-area:handling}.sek{grid-area:sek}.boks{grid-area:boks;--bh:70px}.skilt{padding:5px 0}#hvem .fjes{width:24px;height:24px}#hvem b{font-size:19px}.bord{height:112px}.kast{--s:62px}
+  #tavle{grid-area:tavle;gap:6px;align-self:start}#melding{grid-area:melding;font-size:16px}.handling{grid-area:handling}.sek{grid-area:sek}.boks{grid-area:boks;--bh:70px}.skilt{padding:5px 0}#hvem .fjes{width:24px;height:24px}#poeng{bottom:32px}#poeng .pf{width:70px;padding:5px 4px 4px}#poeng .pf b{font-size:28px}#poeng .pf small{font-size:13px}.pf b{font-size:18px}#spill[data-n="4"] .mnavn .pf small{font-size:12px}#spill[data-n="4"] .mpoeng{justify-content:space-between}#spill[data-n="4"] .mini{padding:4px}.bord{height:112px}.kast{--s:62px}
   .prikker{grid-template-columns:repeat(3,5px);gap:3px}.prikker i{width:5px;height:5px}.mye .prikker{min-height:21px}.oyne i{width:15px;height:15px}html[data-tema=monster] .for b,.for b{font-size:28px}.for{gap:3px}
   .topp{padding-block:4px 0}.topp h1{font-size:22px}}
 </style>
@@ -329,7 +340,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
     <div id="tavle"></div>
     <div class="boks" id="boks">
       <div class="skilt"><div id="hvem"></div><span id="skilt"></span></div>
-      <div class="bunn" id="bunn"><div class="rekke" id="rekke"></div><div class="bord" id="bord"></div><p id="maal" hidden></p></div>
+      <div class="bunn" id="bunn"><div class="rekke" id="rekke"></div><div class="bord" id="bord"></div><div id="poeng"></div><p id="maal" hidden></p></div>
     </div>
     <p id="melding" role="status"></p>
     <div class="handling" id="handling"></div>
@@ -376,7 +387,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <h3>Hvem vinner</h3>
 <p>Du velger 1, 3 eller 5 runder. Alle får like mange turer, også om noen stenger boksen, og rekkefølgen er den samme hele spillet, som rundt et bord. Lavest sum vinner. Står det likt på topp, spiller de en ekstrarunde. Etter tre like ekstrarunder deler de seieren.</p>
 <h3>Bordet</h3>
-<p>Den store boksen tilhører den som spiller. De andre har hver sin lille boks, der brukte brikker er grå og de som står igjen, er tydelige. Neste spiller sitter til venstre og flytter inn i midten når turen skifter. På en smal skjerm står de små boksene på rad over den store. I en ny runde reiser alle brikkene seg igjen. Prikkene ved navnet viser hvor mange turer hver spiller har hatt.</p>
+<p>Den store boksen tilhører den som spiller. De andre har hver sin lille boks, der brukte brikker er grå og de som står igjen, er tydelige. Neste spiller sitter til venstre og flytter inn i midten når turen skifter. På en smal skjerm står de små boksene på rad over den store. I en ny runde reiser alle brikkene seg igjen. Hver spiller har to tall: «runden» er det som ville blitt poengene i denne runden akkurat nå, og «totalt» er alle rundene til sammen. Hos den som spiller, synker begge etter hvert kast, og lavest er best. En strek betyr at spilleren ikke har hatt turen sin i denne runden. Med bare én runde vises ett tall. Prikkene ved navnet viser hvor mange turer hver spiller har hatt.</p>
 <p>I siste runde står det nederst i boksen hvor få poeng som trengs for å ta ledelsen eller vinne.</p>
 <h3>Med tastatur</h3>
 <p>Tast 1 til 9 for å velge brikker, og Enter for den store knappen.</p>

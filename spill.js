@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "0.4";
+const VERSJON = "0.5";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -253,19 +253,25 @@ function deAndre() {
   const ko = [...S.rekke.slice(S.pos + 1), ...S.rekke, ...S.spillere.map(p => p.i)];
   return [...new Set(ko)].filter(i => i !== naa().i).map(i => S.spillere[i]);
 }
-const visSum = q => sumPoeng(q) + (q.ekstra.length ? " + " + q.ekstra.reduce((a, b) => a + b, 0) : "");
+// Poengene slik de står akkurat nå. For den som spiller, er det brikkene som fortsatt er oppe, så tallet synker etter hvert kast.
+const paaTur = q => q === naa();
+const harSpilt = q => S.rekke.slice(0, S.pos).includes(q.i);
+const rundePoeng = q => paaTur(q) ? sumAv(S.oppe) : harSpilt(q) ? sumAv(q.oppe) : null;
+const totalPoeng = q => sumPoeng(q) + (paaTur(q) && !S.ekstra && S.fase !== "stopp" ? sumAv(S.oppe) : 0); // ekstrarunder teller ikke i summen
+const poengfelt = q => { const r = rundePoeng(q); return S.runder > 1 || S.ekstra ? `<span class="pf"><b>${r ?? "–"}</b><small>${S.ekstra ? "ekstra" : "runden"}</small></span><span class="pf"><b>${totalPoeng(q)}</b><small>totalt</small></span>` : `<span class="pf"><b>${r ?? "–"}</b><small>poeng</small></span>`; };
 // En prikk per runde, fylt når spilleren har hatt turen sin
 const turer = q => S.runder < 2 ? "" : `<small class="turer" role="img" aria-label="${q.poeng.length} av ${S.runder} turer spilt">${Array.from({ length: S.runder }, (_, i) => `<i class="${i < q.poeng.length ? "spilt" : ""}"></i>`).join("")}</small>`;
 let bordet = "";
 function tegnBordet() {
   const p = naa(), andre = deAndre();
-  $("hvem").innerHTML = `${fjes(p.i, p.maskin)}<span>${e(p.navn)}</span><b>${visSum(p)}</b>${turer(p)}${S.replikk ? `<div class="boble">${e(S.replikk)}</div>` : ""}`;
+  $("hvem").innerHTML = `${fjes(p.i, p.maskin)}<span>${e(p.navn)}</span>${turer(p)}${S.replikk ? `<div class="boble">${e(S.replikk)}</div>` : ""}`;
+  $("poeng").innerHTML = poengfelt(p);
   $("skilt").textContent = S.ekstra ? `Ekstrarunde ${S.ekstra}` : S.runder > 1 ? `Runde ${S.runde + 1} av ${S.runder}` : "1 runde";
   $("spill").dataset.n = S.spillere.length;
   const html = andre.map((q, i) => {
     const igjen = brikker(q.oppe), ute = S.ekstra && !S.rekke.includes(q.i), neste = !i && (S.pos < S.rekke.length - 1 || !S.ekstra && S.runde < S.runder - 1);
-    return `<div class="mini plass${i}${ute ? " ute" : ""}" data-i="${q.i}" role="group" aria-label="${e(q.navn)}, sum ${visSum(q)}. ${igjen.length ? "Står oppe: " + igjen.join(", ") : "Boksen er stengt"}">
-      <div class="mnavn">${fjes(q.i, q.maskin)}<span>${e(q.navn)}</span><b>${visSum(q)}</b>${turer(q)}</div>
+    return `<div class="mini plass${i}${ute ? " ute" : ""}" data-i="${q.i}" role="group" aria-label="${e(q.navn)}, totalt ${totalPoeng(q)} poeng. ${igjen.length ? "Står oppe: " + igjen.join(", ") : "Boksen er stengt"}">
+      <div class="mnavn">${fjes(q.i, q.maskin)}<span class="n">${e(q.navn)}</span><div class="mpoeng">${poengfelt(q)}</div>${turer(q)}</div>
       <div class="mbrett">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<i class="${q.oppe & bit(n) ? "" : "brukt"}">${n}</i>`).join("")}${q.oppe ? "" : "<em>Stengt!</em>"}</div>${neste ? `<div class="nestelapp">Neste</div>` : ""}</div>`;
   }).join("");
   if (html !== bordet) $("tavle").innerHTML = bordet = html; // tegnes bare når noe er endret, så dreiingen ikke avbrytes
