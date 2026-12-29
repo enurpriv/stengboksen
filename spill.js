@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "1.1";
+const VERSJON = "1.2";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -423,6 +423,34 @@ document.querySelectorAll("[data-lukk]").forEach(b => { b.onclick = () => b.clos
 ["hjelp", "stat"].forEach(i => $(i).addEventListener("click", ev => { if (ev.target === $(i)) $(i).close(); }));
 
 // ---------- TILBAKEMELDING ----------
+// ---------- Tommel opp ----------
+// Bare programnavnet sendes. Nettleseren husker at tommelen er gitt, og et nytt trykk tar den tilbake.
+const TOMMEL_ADRESSE = "https://tilbakemelding.enurr.workers.dev/tommel", TOMMEL_NOKKEL = "stengboksen-tommel";
+let tommelGitt = false, tommelSender = false;
+try { tommelGitt = localStorage.getItem(TOMMEL_NOKKEL) === "1"; } catch (e) {}
+function visTommel(tekst) {
+  const knapp = document.getElementById("tommel"), felt = document.getElementById("tommelSvar");
+  if (knapp) knapp.setAttribute("aria-pressed", tommelGitt);
+  if (felt) felt.textContent = tekst;
+}
+async function giTommel() {
+  if (tommelSender) return;
+  tommelSender = true;
+  try {
+    const svar = await fetch(TOMMEL_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ program: "stengboksen", angre: tommelGitt }) });
+    const d = await svar.json().catch(() => ({}));
+    if (!svar.ok || !d.ok) throw new Error(d.feil || "Tommelen kom ikke fram.");
+    tommelGitt = !tommelGitt;
+    try { if (tommelGitt) localStorage.setItem(TOMMEL_NOKKEL, "1"); else localStorage.removeItem(TOMMEL_NOKKEL); } catch (e) {}
+    visTommel(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake.");
+  } catch (e) {
+    visTommel(e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message);
+  } finally { tommelSender = false; }
+}
+document.addEventListener("click", e => { if (e.target.closest("#tommel")) giTommel(); });
+visTommel("");
+
 const TB_ADRESSE = "https://tilbakemelding.enurr.workers.dev/send";
 function aapneTilbake() {
   $("tbSkjema").hidden = false; $("tbTakk").hidden = true; $("tbSend").hidden = false;
