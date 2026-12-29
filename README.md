@@ -31,6 +31,8 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 Navn, statistikk og valg ligger bare i nettleseren på enheten. Bare delekopien teller besøk (Cloudflare Web Analytics), og hjelpen der sier fra om det.
 
 ## Status
+Versjon 1.2 (29.12.2026): 👍 tommel opp ved siden av tilbakemeldingsknappen under «?». Bare programnavnet sendes, og nettleseren husker at den er gitt.
+
 Versjon 1.1 (27.12.2026): signaturen og versjonen står bare under «?», likt med de andre programmene.
 
 Versjon 1.0 (27.12.2026): første versjon som deles. Samme innhold som 0.7.
