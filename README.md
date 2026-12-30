@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/stengboksen/
 **Delekopi (uten spor av GitHub):** https://stengboksen.enurr.workers.dev (oppdateres av seg selv når en ny versjon flettes)
-**Versjon:** 1.3
+**Versjon:** 1.4
 
 ## Hva programmet gjør
 Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Når ingen brikker passer, er de som står igjen, poengene dine. Lavest sum vinner.
@@ -31,6 +31,8 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 Navn, statistikk og valg ligger bare i nettleseren på enheten. Bare delekopien teller besøk (Cloudflare Web Analytics), og hjelpen der sier fra om det.
 
 ## Status
+Versjon 1.4 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
+
 Versjon 1.3 (30.12.2026): «Hvem har laget dette?» nederst i hjelpefanen «Personvern».
 
 Versjon 1.2 (29.12.2026): 👍 tommel opp ved siden av tilbakemeldingsknappen under «?». Bare programnavnet sendes, og nettleseren husker at den er gitt.
