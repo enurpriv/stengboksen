@@ -6,7 +6,7 @@ name: Del på Cloudflare
 on:
   push:
     branches: [main]
-    paths: [index.html, logikk.js, temaer.js, spill.js, historier.js, "bilder/**", tall.woff2, tekst.woff2, manifest.json, sw.js, icon-192.png, icon-512.png, .github/workflows/del-cloudflare.yml]
+    paths: [index.html, logikk.js, temaer.js, spill.js, sprak.js, historier.js, historier-sv.js, "bilder/**", tall.woff2, tekst.woff2, manifest.json, sw.js, icon-192.png, icon-512.png, .github/workflows/del-cloudflare.yml]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
       - name: Lag delekopi
         run: |
           mkdir dist
-          cp index.html logikk.js temaer.js spill.js historier.js tall.woff2 tekst.woff2 manifest.json sw.js icon-192.png icon-512.png dist/
+          cp index.html logikk.js temaer.js spill.js sprak.js historier.js historier-sv.js tall.woff2 tekst.woff2 manifest.json sw.js icon-192.png icon-512.png dist/
           cp -r bilder dist/
           # Besøkstelling settes bare inn i delekopien, sammen med et avsnitt under «Personvern» i hjelpen
           if [ -n "$TELLEKODE" ]; then

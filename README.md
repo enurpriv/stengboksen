@@ -2,7 +2,7 @@
 
 **Adresse:** https://enurpriv.github.io/stengboksen/
 **Delekopi (uten spor av GitHub):** https://stengboksen.enurr.workers.dev (oppdateres av seg selv når en ny versjon flettes)
-**Versjon:** 1.6
+**Versjon:** 2.0
 
 ## Hva programmet gjør
 Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker fra 1 til 9 som til sammen blir summen. Når ingen brikker passer, er de som står igjen, poengene dine. Lavest sum vinner.
@@ -15,6 +15,7 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 - **Som rundt et bord:** de andre spillerne har hver sin lille boks med brukte brikker i grått. Neste spiller glir inn i midten når turen skifter.
 - **Ni bokser:** ren treboks, pirater, romferd, jungel, monstre, godteri, trollskogen, dinosaurer og spillehall. «Overrask meg» er valgt fra start og trekker nytt tema for hvert spill. Animasjoner og lyd kan slås av.
 - **Historier:** 20 korte, sanne historier om terninger og tilfeldigheter, alle med bilde, kilder og «Les mer». De kommer som en overraskelse etter et spill: først etter tre spill, så med 4 til 8 tilfeldige spill mellom, og alltid når en spiller stenger hele boksen. De samles under «?».
+- **Norsk og svensk:** flaggene øverst bytter språk, også midt i et spill, og valget huskes. Er det minst to mennesker med, kan hver av dem ha sitt eget språk, og da står alt ved bordet på språket til den som har turen. Adressen med `#sv` eller `#no` bakerst åpner rett på språket.
 - **Hjelp:** gul «?» øverst til høyre, med statistikk, tips, personvern og 💬 Gi tilbakemelding.
 
 ## Filer
@@ -24,7 +25,9 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 | `logikk.js` | Reglene, terningene og maskinens hjerne |
 | `temaer.js` | Tegningene, figurene, ordene og lydvalgene i hvert tema, og maskinens navn |
 | `spill.js` | Spillets gang, tegning, lyd, statistikk og tilbakemelding |
-| `historier.js`, `bilder/` | Historiene. Lages i historiebanken (repoet `historier`), rettes ikke her |
+| `sprak.js` | Den svenske teksten og språkvalget. Ny norsk tekst må også inn her |
+| `verktoy/sprak-test.js`, `verktoy/enfil.py` | Prøver begge språk i en nettleser, og samler spillet i én fil til den private prøvesiden |
+| `historier.js`, `historier-sv.js`, `bilder/` | Historiene. Lages i historiebanken (repoet `historier`), rettes ikke her |
 | `tall.woff2`, `tekst.woff2` | Skrifttypene Lilita One og Nunito, se `skrifttyper-lisens.txt` |
 | `manifest.json`, `sw.js`, ikonene | Gjør at spillet kan installeres som app og virker uten nett |
 | `.github/workflows/del-cloudflare.yml` | Lager en ren delekopi og legger den ut på Cloudflare når spillet endres |
@@ -33,6 +36,8 @@ Terningspillet «Shut the box» på norsk. Kast to terninger og legg ned brikker
 Navn, statistikk, valg og funne historier ligger bare i nettleseren på enheten. Bare delekopien teller besøk (Cloudflare Web Analytics), og hjelpen der sier fra om det.
 
 ## Status
+Versjon 2.0 (2.1.2027): hele spillet på norsk og svensk, også historiene, og eget språk for hver spiller.
+
 Versjon 1.6 (2.1.2027): 20 historier med bilder som overraskelse etter et spill, og ny hjelpefane «Historier».
 
 Versjon 1.5 (1.1.2027): ny hjelpefane «Vis på TV», som forklarer hvordan skjermen vises på TV fra telefon og nettbrett.
