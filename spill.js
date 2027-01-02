@@ -1,6 +1,6 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "1.6";
+const VERSJON = "2.0";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -10,12 +10,17 @@ const rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const L = { antall: 2, runder: 3, niva: 1, boks: "overrask", tema: "", anim: !rolig, lyd: true, plasser: [], profiler: [], funnet: [], igjen: 3 }; // funnet: historiene som er lest, igjen: spill til neste historie
 try { Object.assign(L, JSON.parse(localStorage.getItem(NOKKEL)) || {}); } catch { }
 // boks = det som er valgt («overrask» eller et tema). tema = det som vises nå.
-const trekkTema = () => tilf(Object.keys(TEMAER).filter(t => t !== "treboks" && t !== L.tema)); // aldri det samme to ganger på rad
+const trekkTema = () => tilf(Object.keys(TEMAER).filter(k => k !== "treboks" && k !== L.tema)); // aldri det samme to ganger på rad
 if (!TEMAER[L.boks]) L.boks = "overrask"; else L.tema = L.boks;
 if (!TEMAER[L.tema]) L.tema = trekkTema();
 const lagre = () => { try { localStorage.setItem(NOKKEL, JSON.stringify(L)); } catch { } };
 const likt = (a, b) => a.trim().toLocaleLowerCase("no") === b.trim().toLocaleLowerCase("no");
+// Maskinens navn er lagret på norsk og følger språket øverst. Navn som folk har skrevet, røres ikke.
+const navnet = p => p.maskin ? t(p.navn) : p.navn || paaSprak(p.sprak || SPRAK, () => t("Spiller {0}", p.i + 1));
 const finnProfil = navn => L.profiler.find(p => likt(p.navn, navn));
+
+const SPRAKENE = [["no", "Norsk"], ["sv", "Svenska"]];
+const flagg = l => `<svg viewBox="0 0 22 16" aria-hidden="true">${FLAGG[l]}</svg>`;
 
 /* ---------- FJES ---------- */
 const FARGER = ["#e2483d", "#2f7fd6", "#e0a100", "#2f9a5f"];
@@ -111,42 +116,45 @@ addEventListener("pointermove", ev => { // monstrene ser etter fingeren
 /* ---------- OPPSETT ---------- */
 const HJELP = { mye: "Mye", litt: "Litt", ingen: "Ingen" };
 const brukteNavn = () => L.plasser.slice(0, L.antall).map(p => p.maskin ? p.mnavn : p.navn);
-function nyttMaskinnavn() { const opptatt = [...L.plasser.map(p => p.mnavn), ...L.plasser.map(p => p.navn)].filter(Boolean); return tilf(MASKINNAVN.filter(n => !opptatt.some(o => likt(o, n)))); }
+function nyttMaskinnavn() { const opptatt = [...L.plasser.map(p => p.mnavn), ...L.plasser.map(p => p.navn)].filter(Boolean); return tilf(MASKINNAVN.filter(n => !opptatt.some(o => likt(o, n) || likt(o, SV[n])))); }
 for (let i = 0; i < 4; i++) if (!L.plasser[i]) L.plasser[i] = { maskin: i > 0, navn: "", hjelp: "litt", mnavn: "" };
 L.plasser.forEach(p => { p.mnavn = ""; }); L.plasser.forEach(p => { p.mnavn = nyttMaskinnavn(); });
 L.plasser[0].maskin = false;
 
-const knapper = (liste, valgt, navn) => liste.map(([v, t]) => `<button data-${navn}="${v}" aria-pressed="${v === valgt}">${t}</button>`).join("");
+const knapper = (liste, valgt, navn) => liste.map(([v, ord]) => `<button data-${navn}="${v}" aria-pressed="${v === valgt}">${ord}</button>`).join("");
+const antallFolk = () => L.plasser.slice(0, L.antall).filter(p => !p.maskin).length;
 function visOppsett() {
   $("antall").innerHTML = knapper([1, 2, 3, 4].map(n => [n, n]), L.antall, "antall");
-  $("runder").innerHTML = knapper([[1, "1 runde"], [3, "3 runder"], [5, "5 runder"]], L.runder, "runder");
-  $("niva").innerHTML = knapper(NIVA.map((n, i) => [i, n]), L.niva, "niva");
+  $("runder").innerHTML = knapper([[1, t("1 runde")], [3, t("3 runder")], [5, t("5 runder")]], L.runder, "runder");
+  $("niva").innerHTML = knapper(NIVA.map((n, i) => [i, t(n)]), L.niva, "niva");
   $("anim").checked = L.anim; $("lydBryter").checked = L.lyd;
   $("nivaPanel").hidden = !L.plasser.slice(0, L.antall).some(p => p.maskin);
+  const flere = antallFolk() > 1;
   $("spillere").innerHTML = L.plasser.slice(0, L.antall).map((p, i) => {
-    const type = i ? `<div class="brikkevalg">${knapper([["m", "Menneske"], ["r", "Maskin"]], p.maskin ? "r" : "m", "type")}</div>` : "";
-    if (p.maskin) return `<div class="spiller" data-i="${i}"><div class="srad">${fjes(i, true)}<span class="navn">${e(p.mnavn)}</span><button class="lett" data-nytt style="background:var(--linje)">Nytt navn</button></div>${type}</div>`;
+    const type = i ? `<div class="brikkevalg">${knapper([["m", t("Menneske")], ["r", t("Maskin")]], p.maskin ? "r" : "m", "type")}</div>` : "";
+    if (p.maskin) return `<div class="spiller" data-i="${i}"><div class="srad">${fjes(i, true)}<span class="navn">${e(t(p.mnavn))}</span><button class="lett" data-nytt style="background:var(--linje)">${t("Nytt navn")}</button></div>${type}</div>`;
     const ledige = L.profiler.filter(q => !brukteNavn().some(n => n && likt(n, q.navn))).slice(0, 12);
-    return `<div class="spiller" data-i="${i}"><div class="srad">${fjes(i, false)}<input id="navn${i}" maxlength="14" placeholder="Navn eller kallenavn" aria-label="Navn på spiller ${i + 1}" autocomplete="off" value="${e(p.navn)}"></div>
+    return `<div class="spiller" data-i="${i}"><div class="srad">${fjes(i, false)}<input id="navn${i}" maxlength="14" placeholder="${t("Navn eller kallenavn")}" aria-label="${t("Navn på spiller {0}", i + 1)}" autocomplete="off" value="${e(p.navn)}"></div>
       ${ledige.length ? `<div class="brikkevalg">${ledige.map(q => `<button data-profil="${e(q.navn)}">${e(q.navn)}</button>`).join("")}</div>` : ""}${type}
-      <div class="brikkevalg" role="group" aria-label="Hjelp"><p class="merkelapp" style="align-self:center">Hjelp:</p>${knapper(Object.entries(HJELP), p.hjelp, "hjelp")}</div></div>`;
+      <div class="brikkevalg" role="group" aria-label="${t("Hjelp")}"><p class="merkelapp" style="align-self:center">${t("Hjelp:")}</p>${knapper(Object.entries(HJELP).map(([k, ord]) => [k, t(ord)]), p.hjelp, "hjelp")}</div>
+      ${flere ? `<div class="brikkevalg" role="group" aria-label="${t("Språk")}"><p class="merkelapp" style="align-self:center">${t("Språk:")}</p>${SPRAKENE.map(([l, ord]) => `<button class="flagg" data-psprak="${l}" lang="${l}" aria-pressed="${(p.sprak || SPRAK) === l}">${flagg(l)}${ord}</button>`).join("")}</div>` : ""}</div>`;
   }).join("");
-  $("temaer").innerHTML = `<button class="tema overrask" data-velgtema="overrask" aria-pressed="${L.boks === "overrask"}"><span class="bilde">${Object.entries(TEMAER).slice(1).map(([k, t]) => `<span data-t="${k}">${t.bak}</span>`).join("")}<span class="prove"><i>?</i><i>?</i><i>?</i></span></span><b>Overrask meg<small>Nytt tema for hvert spill</small></b></button>` + Object.entries(TEMAER).map(([k, t]) => `<button class="tema" data-velgtema="${k}" aria-pressed="${k === L.boks}" title="${e(t.om)}"><span class="bilde" data-t="${k}">${t.bak}<span class="prove"><i>1</i><i>2</i><i>3</i></span></span><b>${t.navn}</b></button>`).join("");
+  $("temaer").innerHTML = `<button class="tema overrask" data-velgtema="overrask" aria-pressed="${L.boks === "overrask"}"><span class="bilde">${Object.entries(TEMAER).slice(1).map(([k, x]) => `<span data-t="${k}">${x.bak}</span>`).join("")}<span class="prove"><i>?</i><i>?</i><i>?</i></span></span><b>${t("Overrask meg")}<small>${t("Nytt tema for hvert spill")}</small></b></button>` + Object.entries(TEMAER).map(([k, x]) => `<button class="tema" data-velgtema="${k}" aria-pressed="${k === L.boks}" title="${e(t(x.om))}"><span class="bilde" data-t="${k}">${x.bak}<span class="prove"><i>1</i><i>2</i><i>3</i></span></span><b>${t(x.navn)}</b></button>`).join("");
   visLyd();
 }
 $("oppsett").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if (!b || b.id === "start") return; const d = b.dataset, i = +(b.closest(".spiller")?.dataset.i ?? 0), p = L.plasser[i];
   if (d.antall) L.antall = +d.antall; else if (d.runder) L.runder = +d.runder; else if (d.niva) L.niva = +d.niva;
-  else if (d.velgtema) { L.boks = d.velgtema; if (TEMAER[L.boks]) L.tema = L.boks; settTema(); flyr(); } else if (d.type) p.maskin = d.type === "r"; else if (d.hjelp) p.hjelp = d.hjelp;
-  else if ("nytt" in d) p.mnavn = nyttMaskinnavn(); else if (d.profil) { p.navn = d.profil; p.hjelp = finnProfil(d.profil)?.hjelp || p.hjelp; }
+  else if (d.velgtema) { L.boks = d.velgtema; if (TEMAER[L.boks]) L.tema = L.boks; settTema(); flyr(); } else if (d.type) p.maskin = d.type === "r"; else if (d.hjelp) p.hjelp = d.hjelp; else if (d.psprak) p.sprak = d.psprak;
+  else if ("nytt" in d) p.mnavn = nyttMaskinnavn(); else if (d.profil) { const q = finnProfil(d.profil); p.navn = d.profil; p.hjelp = q?.hjelp || p.hjelp; p.sprak = q?.sprak || ""; }
   $("oppFeil").textContent = ""; lagre(); lyd.pip();
   const sted = Object.entries(d)[0]; visOppsett(); // fokus tilbake til samme knapp etter ny tegning
   const rot = b.closest ? (document.querySelector(`.spiller[data-i="${i}"]`) || document) : document;
-  if (sted) [...(d.type || d.hjelp || "nytt" in d ? rot : $("oppsett")).querySelectorAll(`[data-${sted[0]}]`)].find(x => x.dataset[sted[0]] === sted[1])?.focus({ preventScroll: true });
+  if (sted) [...(d.type || d.hjelp || d.psprak || "nytt" in d ? rot : $("oppsett")).querySelectorAll(`[data-${sted[0]}]`)].find(x => x.dataset[sted[0]] === sted[1])?.focus({ preventScroll: true });
 });
 $("spillere").addEventListener("input", ev => { const i = +ev.target.closest(".spiller").dataset.i; L.plasser[i].navn = ev.target.value; $("oppFeil").textContent = ""; lagre(); });
-$("spillere").addEventListener("change", ev => { // skriver man et navn som er lagret, kommer hjelpen med
-  const p = L.plasser[+ev.target.closest(".spiller").dataset.i], q = finnProfil(p.navn); if (q) { p.hjelp = q.hjelp; ev.target.closest(".spiller").querySelectorAll("[data-hjelp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.hjelp === p.hjelp)); }
+$("spillere").addEventListener("change", ev => { // skriver man et navn som er lagret, kommer hjelpen og språket med
+  const p = L.plasser[+ev.target.closest(".spiller").dataset.i], q = finnProfil(p.navn); if (q) { p.hjelp = q.hjelp; if (q.sprak) p.sprak = q.sprak; lagre(); ev.target.closest(".spiller").querySelectorAll("[data-psprak]").forEach(b => b.setAttribute("aria-pressed", b.dataset.psprak === (p.sprak || SPRAK))); ev.target.closest(".spiller").querySelectorAll("[data-hjelp]").forEach(b => b.setAttribute("aria-pressed", b.dataset.hjelp === p.hjelp)); }
 });
 $("anim").onchange = ev => { L.anim = ev.target.checked; lagre(); settTema(); };
 $("lydBryter").onchange = ev => { L.lyd = ev.target.checked; lagre(); visLyd(); lyd.pip(); };
@@ -161,14 +169,17 @@ $("lydKnapp").onclick = () => { L.lyd = !L.lyd; lagre(); visLyd(); lyd.pip(); };
 let S = null, okt = 0, hopp = false, ventere = [];
 const vent = ms => hopp ? Promise.resolve() : new Promise(ok => { const t = setTimeout(ferdig, ms); function ferdig() { clearTimeout(t); ventere = ventere.filter(f => f !== ferdig); ok(); } ventere.push(ferdig); });
 const naa = () => S.spillere[S.rekke[S.pos]];
+// Ved bordet står alt på språket til den som har turen: tt(…) i stedet for t(…). Maskinen følger språket øverst.
+const turSprak = () => S && naa()?.sprak || SPRAK;
+const tt = (...a) => paaSprak(turSprak(), () => t(...a));
 const sumPoeng = p => p.poeng.reduce((a, b) => a + b, 0);
 
 $("start").onclick = () => {
   const plasser = L.plasser.slice(0, L.antall), folk = plasser.filter(p => !p.maskin).map(p => p.navn.trim()).filter(Boolean);
-  if (folk.some((n, i) => folk.findIndex(m => likt(m, n)) !== i)) { $("oppFeil").textContent = "To spillere har samme navn. Gi en av dem et annet navn."; $("oppFeil").scrollIntoView({ block: "center" }); return; }
+  if (folk.some((n, i) => folk.findIndex(m => likt(m, n)) !== i)) { $("oppFeil").textContent = t("To spillere har samme navn. Gi en av dem et annet navn."); $("oppFeil").scrollIntoView({ block: "center" }); return; }
   nyttSpill(plasser.map((p, i) => {
-    let navn = p.maskin ? p.mnavn : p.navn.trim(); if (p.maskin && folk.some(n => likt(n, navn))) navn = p.mnavn = nyttMaskinnavn();
-    return { i, maskin: p.maskin, navn: navn || `Spiller ${i + 1}`, lagres: !p.maskin && !!navn, hjelp: p.maskin ? "ingen" : p.hjelp };
+    let navn = p.maskin ? p.mnavn : p.navn.trim(); if (p.maskin && folk.some(n => likt(n, navn) || likt(n, t(navn)))) navn = p.mnavn = nyttMaskinnavn();
+    return { i, maskin: p.maskin, navn, lagres: !p.maskin && !!navn, sprak: !p.maskin && antallFolk() > 1 && p.sprak || "", hjelp: p.maskin ? "ingen" : p.hjelp };
   }));
 };
 function nyttSpill(spillere) {
@@ -179,43 +190,45 @@ function nyttSpill(spillere) {
 function nyTur() {
   const fra = bordplasser(); hopp = false; S.tur = (S.tur || 0) + 1; Object.assign(S, { oppe: ALLE, valgt: 0, kast: [], sum: 0, fase: "kast", replikk: "", tips: 0 });
   $("boks").querySelector(".lokk")?.remove(); $("bunn").querySelector(".titter")?.remove();
-  tegnBrikker(); tegnBord(); oppdater(`${S.tur === 1 && L.boks === "overrask" ? `Temaet ble ${TEMAER[L.tema].navn}! ` : ""}${naa().navn} kaster.`); dreiBordet(fra);
+  tegnBrikker(); tegnBord(); const p = naa(), forst = S.tur === 1 && L.boks === "overrask", navn = TEMAER[L.tema].navn;
+  oppdater(() => (forst ? tt("Temaet ble {0}!", tt(navn)) + " " : "") + tt("{0} kaster.", navnet(p))); dreiBordet(fra);
   if (naa().maskin) maskintur();
 }
 async function kast(n) {
   const min = okt; S.fase = "ruller"; S.valgt = 0; S.tips = 0; S.kast = Array.from({ length: n }, terning); S.sum = S.kast.reduce((a, b) => a + b, 0);
-  oppdater("Terningene ruller …"); lyd.rull(); tegnBord(true); await vent(L.anim ? 1050 : 150); if (min !== okt) return false;
-  const vis = n > 1 && naa().hjelp !== "ingen" ? `${S.kast.join(" + ")} = ${S.sum}` : n > 1 ? S.kast.join(" og ") : `${S.sum}`;
+  oppdater(() => tt("Terningene ruller …")); lyd.rull(); tegnBord(true); await vent(L.anim ? 1050 : 150); if (min !== okt) return false;
+  const p = naa(), k = S.kast, sum = S.sum, vis = () => n > 1 && p.hjelp !== "ingen" ? `${k.join(" + ")} = ${sum}` : n > 1 ? k.join(tt(" og ")) : `${sum}`;
   if (!trekk(S.oppe, S.sum).length) { stopp(vis); return false; }
-  S.fase = "velg"; oppdater(naa().maskin ? `${vis}. ${naa().navn} tenker …` : `${vis}. ` + (naa().hjelp === "ingen" ? "Hvilke brikker legger du ned?" : `Legg ned brikker som til sammen blir ${S.sum}.`));
+  S.fase = "velg"; oppdater(() => vis() + ". " + (p.maskin ? tt("{0} tenker …", navnet(p)) : p.hjelp === "ingen" ? tt("Hvilke brikker legger du ned?") : tt("Legg ned brikker som til sammen blir {0}.", sum)));
   return true;
 }
 function leggNed(m) {
-  const liste = brikker(m), t = TEMAER[L.tema], snurr = Math.random() < .3;
+  const liste = brikker(m), tema = TEMAER[L.tema], snurr = Math.random() < .3;
   S.oppe &= ~m; S.valgt = 0; S.tips = 0;
   liste.forEach((n, i) => {
     const b = $("rekke").children[n - 1]; b.classList.toggle("snurr", snurr); b.firstElementChild.style.transitionDelay = L.anim && !hopp ? i * 90 + "ms" : "0ms"; lyd.klapp(i);
-    if (L.anim && !hopp) { const r = b.getBoundingClientRect(); setTimeout(() => FX.sprut(tilf(t.biter), r.left + r.width / 2, r.top + r.height * .66, 7), 320 + i * 90); }
+    if (L.anim && !hopp) { const r = b.getBoundingClientRect(); setTimeout(() => FX.sprut(tilf(tema.biter), r.left + r.width / 2, r.top + r.height * .66, 7), 320 + i * 90); }
   });
   if (L.anim && !hopp && Math.random() < .22) flyr();
   if (!S.oppe) return stengt();
   S.fase = "kast"; const p = naa();
-  oppdater(`${L.tema === "treboks" ? "" : tilf(t.ned) + " "}${p.navn} har ${sumAv(S.oppe)} poeng igjen.`);
+  const rop = L.tema === "treboks" ? "" : tilf(tema.ned), igjen = sumAv(S.oppe);
+  oppdater(() => (rop ? tt(rop) + " " : "") + tt("{0} har {1} poeng igjen.", navnet(p), igjen));
 }
 function forPoeng(poeng) { naa().oppe = S.oppe; (S.ekstra ? naa().ekstra : naa().poeng).push(poeng); }
 function stopp(vis) {
   const poeng = sumAv(S.oppe), p = naa(); S.fase = "stopp"; forPoeng(poeng);
   if (p.maskin) S.replikk = tilf(poeng <= 12 ? REPLIKK.bra : REPLIKK.darlig);
   lyd.stopp(); if (L.anim && !hopp) { titter(); $("boks").classList.remove("rist"); void $("boks").offsetWidth; $("boks").classList.add("rist"); }
-  oppdater(`${vis} går ikke med brikkene som er igjen. ${tilf(TEMAER[L.tema].stopp)} ${p.navn} får ${poeng} poeng.`); selvVidere();
+  const rop = tilf(TEMAER[L.tema].stopp); oppdater(() => `${tt("{0} går ikke med brikkene som er igjen.", vis())} ${tt(rop)} ${tt("{0} får {1} poeng.", navnet(p), poeng)}`); selvVidere();
 }
 function stengt() {
-  const p = naa(), t = TEMAER[L.tema]; S.fase = "stopp"; p.stengt++; forPoeng(0); if (p.maskin) S.replikk = tilf(REPLIKK.stengt);
-  lyd.stengt(); oppdater(`${t.stengt} ${p.navn} får 0 poeng.`);
+  const p = naa(), tema = TEMAER[L.tema]; S.fase = "stopp"; p.stengt++; forPoeng(0); if (p.maskin) S.replikk = tilf(REPLIKK.stengt);
+  lyd.stengt(); oppdater(() => `${tt(tema.stengt)} ${tt("{0} får {1} poeng.", navnet(p), 0)}`);
   const min = okt; setTimeout(() => {
     if (min !== okt || S.fase !== "stopp" || S.oppe) return;
-    const l = document.createElement("div"); l.className = "lokk"; l.innerHTML = (t.lokkfigur ? t.lokkfigur(t) : t.figurer.titter ? `<div class="figur">${t.figurer.titter}</div>` : "") + `<b>Stengt!</b>`; $("boks").append(l);
-    if (L.anim) { FX.regn(t.feirbiter, 130); flyr(); }
+    const l = document.createElement("div"); l.className = "lokk"; l.innerHTML = (tema.lokkfigur ? tema.lokkfigur(tema) : tema.figurer.titter ? `<div class="figur">${tema.figurer.titter}</div>` : "") + `<b>${tt("Stengt!")}</b>`; $("boks").append(l);
+    if (L.anim) { FX.regn(tema.feirbiter, 130); flyr(); }
   }, L.anim && !hopp ? 650 : 0);
   selvVidere();
 }
@@ -228,7 +241,7 @@ async function maskintur() {
   while (!slutt() && S.fase === "kast") {
     if (!await kast(velgAntall(S.oppe, S.niva))) return;
     await vent(900); if (slutt()) return;
-    const m = velgTrekk(S.oppe, S.sum, S.niva); S.valgt = m; oppdater(`${S.sum}: ${naa().navn} tar ${brikker(m).join(" og ")}.`);
+    const m = velgTrekk(S.oppe, S.sum, S.niva); S.valgt = m; const p = naa(), sum = S.sum; oppdater(() => tt("{0}: {1} tar {2}.", sum, navnet(p), brikker(m).join(tt(" og "))));
     await vent(800); if (slutt()) return;
     leggNed(m); await vent(1250);
   }
@@ -260,21 +273,21 @@ const paaTur = q => q === naa();
 const harSpilt = q => S.rekke.slice(0, S.pos).includes(q.i);
 const rundePoeng = q => paaTur(q) ? sumAv(S.oppe) : harSpilt(q) ? sumAv(q.oppe) : null;
 const totalPoeng = q => sumPoeng(q) + (paaTur(q) && !S.ekstra && S.fase !== "stopp" ? sumAv(S.oppe) : 0); // ekstrarunder teller ikke i summen
-const poengfelt = q => { const r = rundePoeng(q); return S.runder > 1 || S.ekstra ? `<span class="pf"><b>${r ?? "–"}</b><small>${S.ekstra ? "ekstra" : "runden"}</small></span><span class="pf"><b>${totalPoeng(q)}</b><small>totalt</small></span>` : `<span class="pf"><b>${r ?? "–"}</b><small>poeng</small></span>`; };
+const poengfelt = q => { const r = rundePoeng(q); return S.runder > 1 || S.ekstra ? `<span class="pf"><b>${r ?? "–"}</b><small>${S.ekstra ? tt("ekstra") : tt("runden")}</small></span><span class="pf"><b>${totalPoeng(q)}</b><small>${tt("totalt")}</small></span>` : `<span class="pf"><b>${r ?? "–"}</b><small>${tt("poeng")}</small></span>`; };
 // En prikk per runde, fylt når spilleren har hatt turen sin
-const turer = q => S.runder < 2 ? "" : `<small class="turer" role="img" aria-label="${q.poeng.length} av ${S.runder} turer spilt">${Array.from({ length: S.runder }, (_, i) => `<i class="${i < q.poeng.length ? "spilt" : ""}"></i>`).join("")}</small>`;
+const turer = q => S.runder < 2 ? "" : `<small class="turer" role="img" aria-label="${tt("{0} av {1} turer spilt", q.poeng.length, S.runder)}">${Array.from({ length: S.runder }, (_, i) => `<i class="${i < q.poeng.length ? "spilt" : ""}"></i>`).join("")}</small>`;
 let bordet = "";
 function tegnBordet() {
   const p = naa(), andre = deAndre();
-  $("hvem").innerHTML = `${fjes(p.i, p.maskin)}<span>${e(p.navn)}</span>${turer(p)}${S.replikk ? `<div class="boble">${e(S.replikk)}</div>` : ""}`;
+  $("hvem").innerHTML = `${fjes(p.i, p.maskin)}<span>${e(navnet(p))}</span>${turer(p)}${S.replikk ? `<div class="boble">${e(tt(S.replikk))}</div>` : ""}`;
   $("poeng").innerHTML = poengfelt(p);
-  $("skilt").textContent = S.ekstra ? `Ekstrarunde ${S.ekstra}` : S.runder > 1 ? `Runde ${S.runde + 1} av ${S.runder}` : "1 runde";
+  $("skilt").textContent = S.ekstra ? tt("Ekstrarunde {0}", S.ekstra) : S.runder > 1 ? tt("Runde {0} av {1}", S.runde + 1, S.runder) : tt("1 runde");
   $("spill").dataset.n = S.spillere.length;
   const html = andre.map((q, i) => {
     const igjen = brikker(q.oppe), ute = S.ekstra && !S.rekke.includes(q.i), neste = !i && (S.pos < S.rekke.length - 1 || !S.ekstra && S.runde < S.runder - 1);
-    return `<div class="mini plass${i}${ute ? " ute" : ""}" data-i="${q.i}" role="group" aria-label="${e(q.navn)}, totalt ${totalPoeng(q)} poeng. ${igjen.length ? "Står oppe: " + igjen.join(", ") : "Boksen er stengt"}">
-      <div class="mnavn">${fjes(q.i, q.maskin)}<span class="n">${e(q.navn)}</span><div class="mpoeng">${poengfelt(q)}</div>${turer(q)}</div>
-      <div class="mbrett">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<i class="${q.oppe & bit(n) ? "" : "brukt"}">${n}</i>`).join("")}${q.oppe ? "" : "<em>Stengt!</em>"}</div>${neste ? `<div class="nestelapp">Neste</div>` : ""}</div>`;
+    return `<div class="mini plass${i}${ute ? " ute" : ""}" data-i="${q.i}" role="group" aria-label="${e(tt("{0}, totalt {1} poeng.", navnet(q), totalPoeng(q)))} ${igjen.length ? tt("Står oppe: {0}", igjen.join(", ")) : tt("Boksen er stengt")}">
+      <div class="mnavn">${fjes(q.i, q.maskin)}<span class="n">${e(navnet(q))}</span><div class="mpoeng">${poengfelt(q)}</div>${turer(q)}</div>
+      <div class="mbrett">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<i class="${q.oppe & bit(n) ? "" : "brukt"}">${n}</i>`).join("")}${q.oppe ? "" : `<em>${tt("Stengt!")}</em>`}</div>${neste ? `<div class="nestelapp">${tt("Neste")}</div>` : ""}</div>`;
   }).join("");
   if (html !== bordet) $("tavle").innerHTML = bordet = html; // tegnes bare når noe er endret, så dreiingen ikke avbrytes
   const m = maal(); $("maal").textContent = m; $("maal").hidden = !m;
@@ -284,9 +297,11 @@ function maal() {
   const p = naa(), ferdige = S.rekke.slice(0, S.pos).map(i => S.spillere[i]);
   if (!ferdige.length || S.fase === "stopp" || (!S.ekstra && S.runde < S.runder - 1)) return "";
   const x = S.ekstra ? Math.min(...ferdige.map(q => q.ekstra[S.ekstra - 1])) : Math.min(...ferdige.map(sumPoeng)) - sumPoeng(p);
-  const ord = S.pos === S.rekke.length - 1 ? "vinne" : "lede";
+  const vinne = S.pos === S.rekke.length - 1, n = navnet(p);
   if (x > 45) return ""; // leder uansett hvordan det går
-  return x > 1 ? `${p.navn} må ha under ${x} poeng for å ${ord}` : x === 1 ? `${p.navn} må stenge boksen for å ${ord}` : x === 0 ? `${p.navn} må stenge boksen for å stå likt` : `Ledelsen er for langt unna, men prøv!`;
+  if (x > 1) return vinne ? tt("{0} må ha under {1} poeng for å vinne", n, x) : tt("{0} må ha under {1} poeng for å lede", n, x);
+  if (x === 1) return vinne ? tt("{0} må stenge boksen for å vinne", n) : tt("{0} må stenge boksen for å lede", n);
+  return x === 0 ? tt("{0} må stenge boksen for å stå likt", n) : tt("Ledelsen er for langt unna, men prøv!");
 }
 // Dreiingen: husk hvor hver spiller satt, tegn på nytt, og la alle gli fra den gamle plassen til den nye
 function bordplasser() {
@@ -308,16 +323,16 @@ function dreiBordet(fra) {
 
 /* ---------- TEGNING ---------- */
 function tegnBrikker() {
-  const t = TEMAER[L.tema];
-  $("rekke").innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="bk" data-n="${i + 1}" style="--i:${i}"><span><span class="for"><span class="oyne"><i></i><i></i></span><b>${i + 1}</b><span class="prikker">${"<i></i>".repeat(i + 1)}</span></span><span class="bakpaa">${t.bakside}</span></span></button>`).join("");
+  const tema = TEMAER[L.tema];
+  $("rekke").innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="bk" data-n="${i + 1}" style="--i:${i}"><span><span class="for"><span class="oyne"><i></i><i></i></span><b>${i + 1}</b><span class="prikker">${"<i></i>".repeat(i + 1)}</span></span><span class="bakpaa">${tema.bakside}</span></span></button>`).join("");
 }
 const PRIKK = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
 const SIDE = { 1: "", 6: "rotateY(180deg)", 3: "rotateY(90deg)", 4: "rotateY(-90deg)", 5: "rotateX(90deg)", 2: "rotateX(-90deg)" };
 const VEND = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 2: [90, 0] };
 function tegnBord(ruller) {
   const b = $("bord");
-  if (!S.kast.length) { b.innerHTML = `<div class="tomt">${e(naa().navn)} sin tur</div>`; return; }
-  b.innerHTML = S.kast.map((v, i) => `<div class="kast" aria-label="Terning: ${v}"><div class="kube">${Object.values(SIDE).map(t => `<div class="kjerne" style="transform:${t} translateZ(calc(var(--s)/2 - 2px))"></div>`).join("")}${[1, 2, 3, 4, 5, 6].map(n => `<div class="side" data-n="${n}" style="transform:${SIDE[n]} translateZ(calc(var(--s)/2))">${PRIKK[n].map(p => `<i style="grid-area:${Math.ceil(p / 3)}/${(p - 1) % 3 + 1}"></i>`).join("")}</div>`).join("")}</div></div>`).join("");
+  if (!S.kast.length) { b.innerHTML = `<div class="tomt">${e(tt("{0} sin tur", navnet(naa())))}</div>`; return; }
+  b.innerHTML = S.kast.map((v, i) => `<div class="kast" aria-label="${tt("Terning: {0}", v)}"><div class="kube">${Object.values(SIDE).map(v => `<div class="kjerne" style="transform:${v} translateZ(calc(var(--s)/2 - 2px))"></div>`).join("")}${[1, 2, 3, 4, 5, 6].map(n => `<div class="side" data-n="${n}" style="transform:${SIDE[n]} translateZ(calc(var(--s)/2))">${PRIKK[n].map(p => `<i style="grid-area:${Math.ceil(p / 3)}/${(p - 1) % 3 + 1}"></i>`).join("")}</div>`).join("")}</div></div>`).join("");
   [...b.children].forEach((k, i) => {
     const kube = k.firstElementChild, [rx, ry] = VEND[S.kast[i]], til = `rotateX(-14deg) rotateY(${i ? -12 : 12}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
     if (!ruller || !L.anim || hopp) { kube.style.transform = til; return; }
@@ -326,24 +341,26 @@ function tegnBord(ruller) {
     k.animate([{ transform: `translate(${fra * 160}px,190px) scale(1.7)` }, { transform: `translate(${fra * -14}px,-26px) scale(1.12)`, offset: .45 }, { transform: `translate(${sk}px,10px) scale(1)`, offset: .68 }, { transform: `translate(${sk}px,-9px) scale(1.03)`, offset: .82 }, { transform: `translate(${sk}px,0) scale(1)` }], { duration: 950, easing: "ease-out", fill: "forwards" });
   });
 }
-function oppdater(tekst) {
-  if (tekst) $("melding").textContent = tekst;
+// Meldingen gis som en funksjon, så den kan skrives om igjen når språket byttes
+function si(f) { S.melding = f; $("melding").textContent = f(); }
+function oppdater(f) {
+  $("spill").lang = turSprak(); if (f) si(f); visAvbryt(); $("tips").textContent = tt("Tips");
   const p = naa(), du = !p.maskin, velg = S.fase === "velg" && du, mye = p.hjelp === "mye";
   $("rekke").classList.toggle("mye", mye && du);
   const mulig = velg ? trekk(S.oppe, S.sum).filter(m => (m & S.valgt) === S.valgt).reduce((a, m) => a | m, 0) : 0;
   [...$("rekke").children].forEach((b, i) => {
     const n = bit(i + 1), oppe = !!(S.oppe & n), valgt = !!(S.valgt & n);
     b.classList.toggle("nede", !oppe); b.classList.toggle("valgt", valgt); b.classList.toggle("kan", velg && mye && !!(mulig & n)); b.classList.toggle("kanikke", velg && mye && !(mulig & n)); b.classList.toggle("tips", !!(S.tips & n) && !valgt);
-    b.setAttribute("aria-label", `Brikke ${i + 1}${oppe ? "" : ", ligger nede"}`); b.setAttribute("aria-pressed", valgt); b.setAttribute("aria-disabled", !velg || !oppe);
+    b.setAttribute("aria-label", tt(oppe ? "Brikke {0}" : "Brikke {0}, ligger nede", i + 1)); b.setAttribute("aria-pressed", valgt); b.setAttribute("aria-disabled", !velg || !oppe);
   });
   tegnBordet();
   // Den store knappen
   const vs = sumAv(S.valgt); let k = "";
-  if (S.fase === "stopp") k = `<button class="stor" data-gjor="neste">${sisteTur() ? "Se resultatet" : "Neste"}</button>`;
-  else if (!du) k = `<button class="stor" data-gjor="hopp">Hopp over</button>`;
-  else if (S.fase === "ruller") k = `<button class="stor" disabled>Kast</button>`;
-  else if (S.fase === "kast") k = kanEnTerning(S.oppe) ? `<button class="stor" data-gjor="kast1">Kast 1 terning</button><button class="stor" data-gjor="kast2">Kast 2 terninger</button>` : `<button class="stor" data-gjor="kast2">Kast terningene</button>`;
-  else k = `<button class="stor" data-gjor="legg"${S.valgt && (p.hjelp === "ingen" || vs === S.sum) ? "" : " disabled"}>${p.hjelp === "ingen" || !S.valgt ? "Legg ned" : vs === S.sum ? `Legg ned ${brikker(S.valgt).join(" + ")}` : S.valgt & (S.valgt - 1) ? `${brikker(S.valgt).join(" + ")} = ${vs}` : vs}</button>`;
+  if (S.fase === "stopp") k = `<button class="stor" data-gjor="neste">${sisteTur() ? tt("Se resultatet") : tt("Neste")}</button>`;
+  else if (!du) k = `<button class="stor" data-gjor="hopp">${tt("Hopp over")}</button>`;
+  else if (S.fase === "ruller") k = `<button class="stor" disabled>${tt("Kast")}</button>`;
+  else if (S.fase === "kast") k = kanEnTerning(S.oppe) ? `<button class="stor" data-gjor="kast1">${tt("Kast 1 terning")}</button><button class="stor" data-gjor="kast2">${tt("Kast 2 terninger")}</button>` : `<button class="stor" data-gjor="kast2">${tt("Kast terningene")}</button>`;
+  else k = `<button class="stor" data-gjor="legg"${S.valgt && (p.hjelp === "ingen" || vs === S.sum) ? "" : " disabled"}>${p.hjelp === "ingen" || !S.valgt ? tt("Legg ned") : vs === S.sum ? tt("Legg ned {0}", brikker(S.valgt).join(" + ")) : S.valgt & (S.valgt - 1) ? `${brikker(S.valgt).join(" + ")} = ${vs}` : vs}</button>`;
   if ($("handling").innerHTML !== k) { const hadde = $("handling").contains(document.activeElement); $("handling").innerHTML = k; if (hadde) $("handling").querySelector("button:not(:disabled)")?.focus({ preventScroll: true }); }
   $("tips").hidden = !(velg && mye);
 }
@@ -352,95 +369,102 @@ function sisteTur() { return S.pos === S.rekke.length - 1 && (S.ekstra || S.rund
 
 function velgBrikke(n) {
   if (!S || S.fase !== "velg" || naa().maskin || $("spill").hidden) return; const b = $("rekke").children[n - 1], m = bit(n), p = naa();
-  const nei = t => { lyd.nei(); b.classList.remove("nei"); void b.offsetWidth; b.classList.add("nei"); if (t) $("melding").textContent = t; };
+  const nei = f => { lyd.nei(); b.classList.remove("nei"); void b.offsetWidth; b.classList.add("nei"); if (f) si(f); };
   if (!(S.oppe & m)) return nei();
   if (!(S.valgt & m)) {
-    if (p.hjelp === "mye" && !trekk(S.oppe, S.sum).some(t => (t & (S.valgt | m)) === (S.valgt | m))) return nei(`${n} passer ikke nå. Prøv en brikke som lyser.`);
-    if (p.hjelp === "litt" && sumAv(S.valgt | m) > S.sum) return nei(`Det blir ${sumAv(S.valgt | m)}. Du skal ha ${S.sum}.`);
+    if (p.hjelp === "mye" && !trekk(S.oppe, S.sum).some(x => (x & (S.valgt | m)) === (S.valgt | m))) return nei(() => tt("{0} passer ikke nå. Prøv en brikke som lyser.", n));
+    if (p.hjelp === "litt" && sumAv(S.valgt | m) > S.sum) { const blir = sumAv(S.valgt | m), sum = S.sum; return nei(() => tt("Det blir {0}. Du skal ha {1}.", blir, sum)); }
   }
   S.valgt ^= m; lyd.velg(n);
-  const vs = sumAv(S.valgt); oppdater(p.hjelp === "ingen" ? "" : !S.valgt ? `Legg ned brikker som til sammen blir ${S.sum}.` : vs === S.sum ? `${S.valgt & (S.valgt - 1) ? brikker(S.valgt).join(" + ") + " = " : ""}${S.sum}. Det stemmer!` : `Du har ${vs} og mangler ${S.sum - vs}.`);
+  const vs = sumAv(S.valgt), valgt = S.valgt, sum = S.sum;
+  oppdater(p.hjelp === "ingen" ? null : () => !valgt ? tt("Legg ned brikker som til sammen blir {0}.", sum) : vs === sum ? tt("{0}. Det stemmer!", (valgt & (valgt - 1) ? brikker(valgt).join(" + ") + " = " : "") + sum) : tt("Du har {0} og mangler {1}.", vs, sum - vs));
 }
 $("rekke").addEventListener("click", ev => { const b = ev.target.closest(".bk"); if (b) velgBrikke(+b.dataset.n); });
 $("handling").addEventListener("click", ev => {
   const g = ev.target.closest("[data-gjor]")?.dataset.gjor; if (!g) return;
   if (g === "neste") neste();
   else if (g === "hopp") { hopp = true; ventere.slice().forEach(f => f()); }
-  else if (g === "legg" && S.fase === "velg") { if (sumAv(S.valgt) === S.sum) leggNed(S.valgt); else { lyd.nei(); S.valgt = 0; oppdater("Det stemmer ikke. Prøv igjen."); } }
+  else if (g === "legg" && S.fase === "velg") { if (sumAv(S.valgt) === S.sum) leggNed(S.valgt); else { lyd.nei(); S.valgt = 0; oppdater(() => tt("Det stemmer ikke. Prøv igjen.")); } }
   else if (S.fase === "kast" && !naa().maskin) kast(g === "kast1" ? 1 : 2);
 });
-$("tips").onclick = () => { if (S.fase !== "velg") return; S.valgt = 0; S.tips = velgTrekk(S.oppe, S.sum, 2); oppdater(`Tips: ta ${brikker(S.tips).join(" og ")}.`); };
+$("tips").onclick = () => { if (S.fase !== "velg") return; S.valgt = 0; S.tips = velgTrekk(S.oppe, S.sum, 2); const m = S.tips; oppdater(() => tt("Tips: ta {0}.", brikker(m).join(tt(" og ")))); };
 addEventListener("keydown", ev => {
   if ($("spill").hidden || document.querySelector("dialog[open]") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   if (/^[1-9]$/.test(ev.key)) velgBrikke(+ev.key);
   else if (ev.key === "Enter" && !(document.activeElement?.closest?.("button:not(.bk)"))) { ev.preventDefault(); $("handling").querySelector("button:not(:disabled)")?.click(); }
 });
 let avbrytT;
-$("avbryt").onclick = () => { const b = $("avbryt"); if (b.dataset.sikker) { slaAvBekreft(); tilOppsett(); return; } b.dataset.sikker = 1; b.textContent = "Trykk igjen for å avslutte"; avbrytT = setTimeout(slaAvBekreft, 3500); };
-function slaAvBekreft() { clearTimeout(avbrytT); delete $("avbryt").dataset.sikker; $("avbryt").textContent = "Avslutt spillet"; }
+$("avbryt").onclick = () => { const b = $("avbryt"); if (b.dataset.sikker) { slaAvBekreft(); tilOppsett(); return; } b.dataset.sikker = 1; visAvbryt(); avbrytT = setTimeout(slaAvBekreft, 3500); };
+function slaAvBekreft() { clearTimeout(avbrytT); delete $("avbryt").dataset.sikker; visAvbryt(); }
+function visAvbryt() { $("avbryt").textContent = $("avbryt").dataset.sikker ? tt("Trykk igjen for å avslutte") : tt("Avslutt spillet"); }
 function tilOppsett() { okt++; FX.stopp(); $("spill").hidden = $("slutt").hidden = true; $("oppsett").hidden = false; visOppsett(); scrollTo(0, 0); }
 
 /* ---------- HISTORIER ---------- */
 // Den første historien kommer etter tre ferdige spill. Siden trekkes det 4 til 8 spill mellom hver, nytt tall hver gang.
 // Stenger et menneske hele boksen, kommer det alltid en historie, og helst en ny.
-const funnet = () => HISTORIER.filter(h => L.funnet.includes(h.id));
+const historier = () => SPRAK === "sv" ? HISTORIER_SV : HISTORIER; // samme id-er på begge språk
+const funnet = () => historier().filter(h => L.funnet.includes(h.id));
 function trekkHistorie(stengte) {
   L.igjen--; if (!stengte && L.igjen > 0) return null;
   L.igjen = 4 + Math.floor(Math.random() * 5);
   const nye = HISTORIER.filter(h => !L.funnet.includes(h.id)), h = tilf(nye.length ? nye : HISTORIER.filter(x => x.id !== L.funnet.at(-1)));
-  L.funnet = [...L.funnet.filter(id => id !== h.id), h.id]; return h; // den siste står sist, så den ikke kommer to ganger på rad
+  L.funnet = [...L.funnet.filter(id => id !== h.id), h.id]; return h.id; // den siste står sist, så den ikke kommer to ganger på rad
 }
 const ut = (tekst, adresse) => adresse ? `<a href="${adresse}" target="_blank" rel="noopener">${tekst}</a>` : tekst;
 function visBilde(b) {
-  const av = b.av.startsWith("Illustrasjon") ? b.av : "Bilde: " + ut(b.av, b.kilde);
+  const av = /^Illustra/.test(b.av) ? b.av : t("Bilde: ") + ut(b.av, b.kilde);
   return `<figure class="foto"><img src="bilder/${b.fil}" width="${b.b}" height="${b.h}" alt="${b.alt}" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption>${b.alt}. ${av}${b.lisens ? ", " + ut(b.lisens, b.lisenslenke) : ""}.</figcaption></figure>`;
 }
 function visHistorie(h) {
   const kilder = [{ navn: h.k, lenke: h.u }, ...(h.kilder || [])].map(k => ut(k.navn, k.lenke));
   return `<span class="merke">${h.slag}</span><h3>${h.t}</h3>${h.bilde ? visBilde(h.bilde) : ""}<p>${h.x}</p>` +
-    (h.lang ? `<details class="mer"><summary><span class="aapne">Les mer</span><span class="lukke">Vis mindre</span></summary>${h.lang.map(a => `<p>${a}</p>`).join("")}</details>` : "") +
-    `<p class="kilde">${kilder.length > 1 ? "Kilder" : "Kilde"}: ${kilder.join(", ")}</p>`;
+    (h.lang ? `<details class="mer"><summary><span class="aapne">${t("Les mer")}</span><span class="lukke">${t("Vis mindre")}</span></summary>${h.lang.map(a => `<p>${a}</p>`).join("")}</details>` : "") +
+    `<p class="kilde">${kilder.length > 1 ? t("Kilder") : t("Kilde")}: ${kilder.join(", ")}</p>`;
 }
 function visSamling() {
   const f = funnet().sort((a, b) => L.funnet.indexOf(b.id) - L.funnet.indexOf(a.id)); // den nyeste øverst
-  $("samling").innerHTML = `<p><b>${f.length} av ${HISTORIER.length} historier funnet</b></p>` + f.map(h => `<article class="hist">${visHistorie(h)}</article>`).join("");
+  $("samling").innerHTML = `<p><b>${t("{0} av {1} historier funnet", f.length, HISTORIER.length)}</b></p>` + f.map(h => `<article class="hist">${visHistorie(h)}</article>`).join("");
 }
 
 /* ---------- RESULTAT OG STATISTIKK ---------- */
-const liste = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " og " + a.at(-1);
+const liste = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + t(" og ") + a.at(-1);
 function ferdig(v) {
-  S.fase = "ferdig"; okt++; hopp = false; const alene = S.spillere.length === 1; let nytt = "";
+  S.fase = "ferdig"; okt++; hopp = false; const alene = S.spillere.length === 1; let nytt = null;
   for (const p of S.spillere.filter(q => q.lagres)) {
     let q = finnProfil(p.navn); if (!q) L.profiler.push(q = { navn: p.navn, spill: 0, seire: 0, runder: 0, sum: 0, stengt: 0, beste: null, alene: {} });
     L.profiler.splice(L.profiler.indexOf(q), 1); L.profiler.unshift(q); // sist brukte navn først
-    const alle = [...p.poeng, ...p.ekstra], s = sumPoeng(p); q.hjelp = p.hjelp; q.spill++; q.runder += alle.length; q.sum += alle.reduce((a, b) => a + b, 0); q.stengt += p.stengt; q.beste = Math.min(q.beste ?? 99, ...alle);
+    const alle = [...p.poeng, ...p.ekstra], s = sumPoeng(p); q.hjelp = p.hjelp; if (p.sprak) q.sprak = p.sprak; q.spill++; q.runder += alle.length; q.sum += alle.reduce((a, b) => a + b, 0); q.stengt += p.stengt; q.beste = Math.min(q.beste ?? 99, ...alle);
     if (!alene && v.includes(p)) q.seire++;
-    if (alene) { const r = q.alene[S.runder]; if (r == null || s < r) { if (r != null) nytt = `Ny rekord! Den gamle var ${r}.`; else nytt = "Din første rekord med så mange runder."; q.alene[S.runder] = s; } else nytt = `Rekorden din er ${r}.`; }
+    if (alene) { const r = q.alene[S.runder]; if (r == null || s < r) { if (r != null) nytt = () => t("Ny rekord! Den gamle var {0}.", r); else nytt = () => t("Din første rekord med så mange runder."); q.alene[S.runder] = s; } else nytt = () => t("Rekorden din er {0}.", r); }
   }
   const historie = trekkHistorie(S.spillere.some(p => !p.maskin && p.stengt)); lagre();
+  S.slutt = { v, alene, nytt, historie };
+  visSlutt(); $("spill").hidden = true; $("slutt").hidden = false; scrollTo(0, 0); $("igjen").focus({ preventScroll: true }); lyd.seier(); if (L.anim) { FX.regn(TEMAER[L.tema].feirbiter, 150); flyr(); }
+}
+// Resultatet tegnes for seg, så det kan skrives om igjen når språket byttes
+function visSlutt() {
+  const { v, alene, nytt, historie } = S.slutt;
   const rang = S.spillere.slice().sort((a, b) => sumPoeng(a) - sumPoeng(b) || v.includes(b) - v.includes(a)), kol = Array.from({ length: S.runder }, (_, i) => i), eks = Array.from({ length: S.ekstra }, (_, i) => i);
-  $("slutt").innerHTML = `<div class="panel vinner">${v.map(p => fjes(p.i, p.maskin)).join("")}<h2>${alene ? `${sumPoeng(v[0])} poeng` : `${e(liste(v.map(p => p.navn)))} vant!`}</h2><p>${alene ? e(nytt || "Skriv navn neste gang, så husker spillet rekorden din.") : v.length > 1 ? "Helt likt. Dere deler seieren!" : S.ekstra ? "Avgjort i ekstrarunde." : `${sumPoeng(v[0])} poeng. Lavest vinner.`}</p>${historie ? `<button class="tilhist" id="tilHist">📖 En historie til deg</button>` : ""}</div>
-    <div class="panel"><div class="rull"><table><thead><tr><th>Spiller</th>${S.runder > 1 ? kol.map(i => `<th>R${i + 1}</th>`).join("") : ""}<th>Sum</th>${eks.map(i => `<th>Ekstra ${i + 1}</th>`).join("")}</tr></thead><tbody>${rang.map(p => `<tr><td>${e(p.navn)}</td>${S.runder > 1 ? kol.map(i => `<td>${p.poeng[i]}</td>`).join("") : ""}<td class="sum">${sumPoeng(p)}</td>${eks.map(i => `<td>${p.ekstra[i] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-    <div class="toknapper"><button class="stor" id="igjen">Spill igjen<small>${alene ? "Samme spiller, " : "Samme spillere, "}${L.boks === "overrask" ? "nytt tema" : "samme boks"}</small></button><button class="stor to" id="endre">Endre innstillinger<small>Spillere, boks og runder</small></button></div>${historie ? `<article class="panel hist" id="historien" tabindex="-1">${visHistorie(historie)}<p class="kilde">Du finner den igjen under «?», i fanen «Historier».</p></article>` : ""}`;
-  $("spill").hidden = true; $("slutt").hidden = false; scrollTo(0, 0); $("igjen").focus({ preventScroll: true }); lyd.seier(); if (L.anim) { FX.regn(TEMAER[L.tema].feirbiter, 150); flyr(); }
+  $("slutt").innerHTML = `<div class="panel vinner">${v.map(p => fjes(p.i, p.maskin)).join("")}<h2>${alene ? t("{0} poeng", sumPoeng(v[0])) : t("{0} vant!", e(liste(v.map(navnet))))}</h2><p>${alene ? e(nytt ? nytt() : t("Skriv navn neste gang, så husker spillet rekorden din.")) : v.length > 1 ? t("Helt likt. Dere deler seieren!") : S.ekstra ? t("Avgjort i ekstrarunde.") : t("{0} poeng. Lavest vinner.", sumPoeng(v[0]))}</p>${historie ? `<button class="tilhist" id="tilHist">${t("📖 En historie til deg")}</button>` : ""}</div>
+    <div class="panel"><div class="rull"><table><thead><tr><th>${t("Spiller")}</th>${S.runder > 1 ? kol.map(i => `<th>R${i + 1}</th>`).join("") : ""}<th>${t("Sum")}</th>${eks.map(i => `<th>${t("Ekstra {0}", i + 1)}</th>`).join("")}</tr></thead><tbody>${rang.map(p => `<tr><td>${e(navnet(p))}</td>${S.runder > 1 ? kol.map(i => `<td>${p.poeng[i]}</td>`).join("") : ""}<td class="sum">${sumPoeng(p)}</td>${eks.map(i => `<td>${p.ekstra[i] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+    <div class="toknapper"><button class="stor" id="igjen">${t("Spill igjen")}<small>${alene ? t("Samme spiller") : t("Samme spillere")}, ${L.boks === "overrask" ? t("nytt tema") : t("samme boks")}</small></button><button class="stor to" id="endre">${t("Endre innstillinger")}<small>${t("Spillere, boks og runder")}</small></button></div>${historie ? `<article class="panel hist" id="historien" tabindex="-1">${visHistorie(historier().find(h => h.id === historie))}<p class="kilde">${t("Du finner den igjen under «?», i fanen «Historier».")}</p></article>` : ""}`;
   $("igjen").onclick = () => { $("igjen").blur(); nyttSpill(S.spillere); }; $("endre").onclick = tilOppsett;
   if (historie) $("tilHist").onclick = () => { $("historien").scrollIntoView({ behavior: L.anim ? "smooth" : "auto" }); $("historien").focus({ preventScroll: true }); };
 }
 function visStat() {
   const n = x => x == null ? "–" : x;
-  $("statInnhold").innerHTML = L.profiler.length ? `<div class="rull"><table><thead><tr><th>Navn</th><th>Spill</th><th>Seire</th><th>Snitt</th><th>Beste runde</th><th>Stengt</th></tr></thead><tbody>${L.profiler.map(q => `<tr><td>${e(q.navn)}</td><td>${q.spill}</td><td>${q.seire}</td><td>${(q.sum / q.runder).toFixed(1).replace(".", ",")}</td><td>${n(q.beste)}</td><td>${q.stengt}</td></tr>`).join("")}</tbody></table></div>
-    <h3 style="margin:18px 0 4px">Rekord alene</h3><div class="rull"><table><thead><tr><th>Navn</th><th>1 runde</th><th>3 runder</th><th>5 runder</th><th></th></tr></thead><tbody>${L.profiler.map((q, i) => `<tr><td>${e(q.navn)}</td>${[1, 3, 5].map(r => `<td>${n(q.alene[r])}</td>`).join("")}<td><button class="slett" data-slett="${i}" aria-label="Slett ${e(q.navn)}">Slett</button></td></tr>`).join("")}</tbody></table></div><p class="liten">Snitt er poeng per runde, og lavere er bedre. Alt ligger bare på denne enheten.</p>`
-    : `<p>Ingen har spilt ferdig ennå. Skriv et navn før dere starter, så dukker statistikken opp her.</p>`;
+  $("statInnhold").innerHTML = L.profiler.length ? `<div class="rull"><table><thead><tr><th>${t("Navn")}</th><th>${t("Spill")}</th><th>${t("Seire")}</th><th>${t("Snitt")}</th><th>${t("Beste runde")}</th><th>${t("Stengt")}</th></tr></thead><tbody>${L.profiler.map(q => `<tr><td>${e(q.navn)}</td><td>${q.spill}</td><td>${q.seire}</td><td>${(q.sum / q.runder).toFixed(1).replace(".", ",")}</td><td>${n(q.beste)}</td><td>${q.stengt}</td></tr>`).join("")}</tbody></table></div>
+    <h3 style="margin:18px 0 4px">${t("Rekord alene")}</h3><div class="rull"><table><thead><tr><th>${t("Navn")}</th><th>${t("1 runde")}</th><th>${t("3 runder")}</th><th>${t("5 runder")}</th><th></th></tr></thead><tbody>${L.profiler.map((q, i) => `<tr><td>${e(q.navn)}</td>${[1, 3, 5].map(r => `<td>${n(q.alene[r])}</td>`).join("")}<td><button class="slett" data-slett="${i}" aria-label="${t("Slett")} ${e(q.navn)}">${t("Slett")}</button></td></tr>`).join("")}</tbody></table></div><p class="liten">${t("Snitt er poeng per runde, og lavere er bedre. Alt ligger bare på denne enheten.")}</p>`
+    : `<p>${t("Ingen har spilt ferdig ennå. Skriv et navn før dere starter, så dukker statistikken opp her.")}</p>`;
 }
 $("statInnhold").addEventListener("click", ev => {
   const b = ev.target.closest("[data-slett]"); if (!b) return;
-  if (!b.classList.contains("sikker")) { b.classList.add("sikker"); b.textContent = "Sikker?"; setTimeout(() => { b.classList.remove("sikker"); b.textContent = "Slett"; }, 3500); return; }
+  if (!b.classList.contains("sikker")) { b.classList.add("sikker"); b.textContent = t("Sikker?"); setTimeout(() => { b.classList.remove("sikker"); b.textContent = t("Slett"); }, 3500); return; }
   const [q] = L.profiler.splice(+b.dataset.slett, 1); L.plasser.forEach(p => { if (likt(p.navn, q.navn)) p.navn = ""; }); lagre(); visStat(); if (!$("oppsett").hidden) visOppsett();
 });
 $("statKnapp").onclick = () => { visStat(); $("stat").showModal(); };
 
 /* ---------- HJELP ---------- */
-$("sig").textContent = `Et Enur-spill · versjon ${VERSJON}`;
 document.querySelector(".faner").addEventListener("click", ev => {
   const b = ev.target.closest("[data-f]"); if (!b) return;
   document.querySelectorAll(".faner button").forEach(k => k.setAttribute("aria-selected", k === b)); document.querySelectorAll(".fane").forEach(p => { p.hidden = p.dataset.p !== b.dataset.f; p.scrollTop = 0; });
@@ -467,12 +491,12 @@ async function giTommel() {
     const svar = await fetch(TOMMEL_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ program: "stengboksen", angre: tommelGitt }) });
     const d = await svar.json().catch(() => ({}));
-    if (!svar.ok || !d.ok) throw new Error(d.feil || "Tommelen kom ikke fram.");
+    if (!svar.ok || !d.ok) throw new Error(SPRAK === "no" && d.feil || t("Tommelen kom ikke fram."));
     tommelGitt = !tommelGitt;
     try { if (tommelGitt) localStorage.setItem(TOMMEL_NOKKEL, "1"); else localStorage.removeItem(TOMMEL_NOKKEL); } catch (e) {}
-    visTommel(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake.");
+    visTommel(t(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake."));
   } catch (e) {
-    visTommel(e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message);
+    visTommel(e instanceof TypeError ? t("Fikk ikke kontakt. Sjekk nettet og prøv igjen.") : e.message);
   } finally { tommelSender = false; }
 }
 document.addEventListener("click", e => { if (e.target.closest("#tommel")) giTommel(); });
@@ -481,33 +505,53 @@ visTommel("");
 const TB_ADRESSE = "https://tilbakemelding.enurr.workers.dev/send";
 function aapneTilbake() {
   $("tbSkjema").hidden = false; $("tbTakk").hidden = true; $("tbSend").hidden = false;
-  $("tbAvbryt").textContent = "Avbryt"; $("tbStatus").textContent = ""; $("tbStatus").className = "";
+  $("tbAvbryt").textContent = t("Avbryt"); $("tbStatus").textContent = ""; $("tbStatus").className = "";
   $("tbSend").disabled = false; $("tbVindu").showModal(); $("tbTekst").focus();
 }
 $("tbKnapp").onclick = () => { $("hjelp").close(); aapneTilbake(); };
 $("tbLukk").onclick = $("tbAvbryt").onclick = () => $("tbVindu").close();
-$("tbTekst").oninput = () => { $("tbTeller").textContent = $("tbTekst").value.length + " av 4000 tegn"; };
+$("tbTekst").oninput = () => { $("tbTeller").textContent = t("{0} av 4000 tegn", $("tbTekst").value.length); };
 $("tbSend").onclick = async () => {
   const st = $("tbStatus"), tekst = $("tbTekst").value.trim(), epost = $("tbEpost").value.trim();
   st.className = "feil";
-  if (tekst.length < 5) { st.textContent = "Skriv litt mer før du sender."; $("tbTekst").focus(); return; }
-  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = "E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt."; return; }
-  st.className = ""; st.textContent = "Sender …"; $("tbSend").disabled = true;
+  if (tekst.length < 5) { st.textContent = t("Skriv litt mer før du sender."); $("tbTekst").focus(); return; }
+  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = t("E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt."); return; }
+  st.className = ""; st.textContent = t("Sender …"); $("tbSend").disabled = true;
   const type = (document.querySelector('input[name="tbType"]:checked') || {}).value || "annet";
   try {
     const svar = await fetch(TB_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ program: "Steng boksen", versjon: VERSJON, type, tekst, epost,
+      body: JSON.stringify({ program: "Steng boksen", versjon: VERSJON, type, tekst: tekst + (SPRAK === "sv" ? "\n\n(Skrevet i den svenske utgaven)" : ""), epost,
                              nettleser: navigator.userAgent.slice(0, 200), nettside: $("tbFelle").value }) });
     const d = await svar.json().catch(() => ({}));
-    if (!svar.ok || !d.ok) throw new Error(d.feil || "Meldingen kom ikke fram.");
-    $("tbTekst").value = ""; $("tbEpost").value = ""; $("tbTeller").textContent = "0 av 4000 tegn";
-    $("tbSkjema").hidden = true; $("tbTakk").hidden = false; $("tbSend").hidden = true; $("tbAvbryt").textContent = "Lukk";
+    if (!svar.ok || !d.ok) throw new Error(SPRAK === "no" && d.feil || t("Meldingen kom ikke fram."));
+    $("tbTekst").value = ""; $("tbEpost").value = ""; $("tbTekst").oninput();
+    $("tbSkjema").hidden = true; $("tbTakk").hidden = false; $("tbSend").hidden = true; $("tbAvbryt").textContent = t("Lukk");
   } catch (e) {
     st.className = "feil";
-    st.textContent = (e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message) + " Teksten din er tatt vare på.";
+    st.textContent = (e instanceof TypeError ? t("Fikk ikke kontakt. Sjekk nettet og prøv igjen.") : e.message) + t(" Teksten din er tatt vare på.");
   } finally { $("tbSend").disabled = false; }
 };
 $("tbVindu").addEventListener("click", e => { if (e.target === $("tbVindu")) $("tbVindu").close(); });
 
-settTema(); visOppsett();
+/* ---------- SPRÅK: flaggene øverst ---------- */
+function visAlt() {
+  fastTekst(); $("sig").textContent = t("Et Enur-spill · versjon {0}", VERSJON);
+  document.querySelector("a.flere").href = "https://verksted.enurr.workers.dev/" + (SPRAK === "sv" ? "#sv" : "");
+  $("sprakvalg").innerHTML = SPRAKENE.map(([l, ord]) => `<button data-sprak="${l}" lang="${l}" aria-pressed="${SPRAK === l}" aria-label="${ord}" title="${ord}">${flagg(l)}<span>${ord}</span></button>`).join("");
+  $("tbTekst").oninput(); visTommel(""); visOppsett(); visSamling();
+  if ($("stat").open) visStat();
+  if (!$("slutt").hidden) visSlutt();
+  if (!$("spill").hidden) {
+    if (!S.kast.length) tegnBord(); else [...$("bord").children].forEach((k, i) => k.setAttribute("aria-label", tt("Terning: {0}", S.kast[i])));
+    const lokk = $("boks").querySelector(".lokk b"); if (lokk) lokk.textContent = tt("Stengt!");
+    oppdater(S.melding);
+  }
+}
+$("sprakvalg").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  settSprak(b.dataset.sprak); visAlt(); $("sprakvalg").querySelector(`[data-sprak="${SPRAK}"]`).focus();
+};
+addEventListener("hashchange", () => { if (sprakFraAdressen()) visAlt(); });
+
+settTema(); visAlt();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });

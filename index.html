@@ -60,6 +60,13 @@ html[data-tema=treboks] #bak{background:
 html[data-tema=jungel] .topp h1{color:#fff}
 .rund{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);color:var(--pink);display:grid;place-items:center}
 .rund svg{width:24px;height:24px}
+.spr{display:flex;flex:none;background:#2a2320;border-radius:23px;padding:3px}
+.spr button,.brikkevalg .spr button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;min-width:44px;padding:0 12px;border:0;border-radius:20px;background:none;color:#fff;font-weight:800;font-size:16px}
+.spr button[aria-pressed=true],.brikkevalg .spr button[aria-pressed=true]{background:#fffdf8;color:#2a2320}
+.spr svg,.flagg svg{height:17px;width:23px;flex:none;border-radius:2px}.spr button[aria-pressed=false] svg{opacity:.75}
+.brikkevalg button.flagg{display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.spr span{display:none}.spr button{padding:0 9px}.topp{gap:6px;padding-inline:10px}.topp h1{font-size:21px}.topp .rund{width:40px;height:40px}}
+@media(max-width:360px){.topp{gap:5px}.topp h1{font-size:18px}.topp .rund{width:37px;height:40px}.spr button{min-width:36px;padding:0 5px}}
 #hjelpKnapp{background:#f2b632;color:#2a2118;font:400 25px/1 Tall,sans-serif}
 main{max-width:1000px;margin:0 auto;padding:4px 14px 28px}
 a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
@@ -86,6 +93,7 @@ a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-rad
 .tema.overrask{grid-column:1/-1}.tema.overrask .bilde{display:flex;background:none;height:84px}.tema.overrask .bilde>span:not(.prove){flex:1;background:var(--bak)}
 .tema.overrask .prove{--filt:#2a2320;--kant:#f2b632;--br:#f2b632;--brink:#2a2118;bottom:20px}.tema.overrask .prove i{width:24px;height:32px;font-size:20px;line-height:32px}
 .tema small{display:block;font-weight:600;font-size:14px}
+html[lang=sv] .tema[aria-pressed=true]::after{content:"✓ Vald"}
 /* Den valgte boksen: tykk grønn ramme, hake og «Valgt» */
 .tema[aria-pressed=true]{border-color:#1f7a4c;background:#1f7a4c;box-shadow:0 0 0 4px #1f7a4c}
 .tema[aria-pressed=true] b{background:#1f7a4c;color:#fff}
@@ -287,6 +295,8 @@ table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--linje);font-variant-numeric:tabular-nums}
 th{font-size:14px;color:var(--myk);line-height:1.2;vertical-align:bottom}
 th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere;font-weight:800}
+#stat td:first-child,#stat th:first-child{overflow-wrap:normal}
+@media(max-width:400px){#stat th,#stat td{padding:8px 3px;font-size:15px}#stat th{font-size:13px}#stat .slett{padding-inline:8px}}
 td.sum{font:400 21px/1 Tall,sans-serif}
 .slett{border:2px solid var(--linje);background:none;border-radius:10px;min-height:40px;padding:4px 10px;font-weight:700;font-size:15px}
 .slett.sikker{background:#a8313a;border-color:#a8313a;color:#fff}
@@ -368,6 +378,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <div id="bak"></div>
 <header class="topp">
   <h1>Steng boksen</h1>
+  <div class="spr" id="sprakvalg" role="group" aria-label="Språk"></div>
   <button class="rund" id="statKnapp" aria-label="Statistikk" title="Statistikk"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="3" width="5" height="18" rx="1"/><rect x="16" y="8" width="5" height="13" rx="1"/></svg></button>
   <button class="rund" id="lydKnapp" aria-label="Lyd" title="Lyd av og på"></button>
   <button class="rund" id="hjelpKnapp" aria-label="Hjelp" title="Hjelp">?</button>
@@ -457,6 +468,9 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 </ul>
 <h3>Navn</h3>
 <p>Skriv navn eller kallenavn. Navn som har vært med før, dukker opp som knapper, så dere slipper å skrive dem igjen. Uten navn spiller du som «Spiller 1», og da lagres ingen statistikk.</p>
+<h3>Norsk eller svensk</h3>
+<p>Bytt språk med flaggene øverst, også midt i et spill. Spillet husker valget til neste gang.</p>
+<p>Er dere minst to mennesker, kan hver av dere velge sitt eget språk. Da står alt ved bordet på språket til den som har turen. Maskinens tur, hjelpen og resultatet følger flaggene øverst. Valget huskes med navnet.</p>
 <h3>Maskinens navn</h3>
 <p>Maskinen finner på et kallenavn, fra helt vanlig til helt sprøtt. Trykk «Nytt navn» for å få et annet.</p>
 </div>
@@ -590,9 +604,11 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <div class="tbkn"><button class="kn" id="tbAvbryt">Avbryt</button><button class="kn go" id="tbSend">Send</button></div>
 </div></dialog>
 
+<script src="sprak.js"></script>
 <script src="logikk.js"></script>
 <script src="temaer.js"></script>
 <script src="historier.js"></script>
+<script src="historier-sv.js"></script>
 <script src="spill.js"></script>
 <!-- telling-kode -->
 </body>
