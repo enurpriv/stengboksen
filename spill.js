@@ -1,13 +1,13 @@
 // SPILLET: oppsett, turer, tegning, lyd og statistikk. Reglene ligger i logikk.js og temaene i temaer.js.
 "use strict";
-const VERSJON = "1.5";
+const VERSJON = "1.6";
 const $ = i => document.getElementById(i);
 const e = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ---------- LAGRING (bare på denne enheten) ---------- */
 const NOKKEL = "stengboksen-v1";
 const rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const L = { antall: 2, runder: 3, niva: 1, boks: "overrask", tema: "", anim: !rolig, lyd: true, plasser: [], profiler: [] };
+const L = { antall: 2, runder: 3, niva: 1, boks: "overrask", tema: "", anim: !rolig, lyd: true, plasser: [], profiler: [], funnet: [], igjen: 3 }; // funnet: historiene som er lest, igjen: spill til neste historie
 try { Object.assign(L, JSON.parse(localStorage.getItem(NOKKEL)) || {}); } catch { }
 // boks = det som er valgt («overrask» eller et tema). tema = det som vises nå.
 const trekkTema = () => tilf(Object.keys(TEMAER).filter(t => t !== "treboks" && t !== L.tema)); // aldri det samme to ganger på rad
@@ -380,6 +380,32 @@ $("avbryt").onclick = () => { const b = $("avbryt"); if (b.dataset.sikker) { sla
 function slaAvBekreft() { clearTimeout(avbrytT); delete $("avbryt").dataset.sikker; $("avbryt").textContent = "Avslutt spillet"; }
 function tilOppsett() { okt++; FX.stopp(); $("spill").hidden = $("slutt").hidden = true; $("oppsett").hidden = false; visOppsett(); scrollTo(0, 0); }
 
+/* ---------- HISTORIER ---------- */
+// Den første historien kommer etter tre ferdige spill. Siden trekkes det 4 til 8 spill mellom hver, nytt tall hver gang.
+// Stenger et menneske hele boksen, kommer det alltid en historie, og helst en ny.
+const funnet = () => HISTORIER.filter(h => L.funnet.includes(h.id));
+function trekkHistorie(stengte) {
+  L.igjen--; if (!stengte && L.igjen > 0) return null;
+  L.igjen = 4 + Math.floor(Math.random() * 5);
+  const nye = HISTORIER.filter(h => !L.funnet.includes(h.id)), h = tilf(nye.length ? nye : HISTORIER.filter(x => x.id !== L.funnet.at(-1)));
+  L.funnet = [...L.funnet.filter(id => id !== h.id), h.id]; return h; // den siste står sist, så den ikke kommer to ganger på rad
+}
+const ut = (tekst, adresse) => adresse ? `<a href="${adresse}" target="_blank" rel="noopener">${tekst}</a>` : tekst;
+function visBilde(b) {
+  const av = b.av.startsWith("Illustrasjon") ? b.av : "Bilde: " + ut(b.av, b.kilde);
+  return `<figure class="foto"><img src="bilder/${b.fil}" width="${b.b}" height="${b.h}" alt="${b.alt}" loading="lazy" onerror="this.parentNode.hidden=true"><figcaption>${b.alt}. ${av}${b.lisens ? ", " + ut(b.lisens, b.lisenslenke) : ""}.</figcaption></figure>`;
+}
+function visHistorie(h) {
+  const kilder = [{ navn: h.k, lenke: h.u }, ...(h.kilder || [])].map(k => ut(k.navn, k.lenke));
+  return `<span class="merke">${h.slag}</span><h3>${h.t}</h3>${h.bilde ? visBilde(h.bilde) : ""}<p>${h.x}</p>` +
+    (h.lang ? `<details class="mer"><summary><span class="aapne">Les mer</span><span class="lukke">Vis mindre</span></summary>${h.lang.map(a => `<p>${a}</p>`).join("")}</details>` : "") +
+    `<p class="kilde">${kilder.length > 1 ? "Kilder" : "Kilde"}: ${kilder.join(", ")}</p>`;
+}
+function visSamling() {
+  const f = funnet().sort((a, b) => L.funnet.indexOf(b.id) - L.funnet.indexOf(a.id)); // den nyeste øverst
+  $("samling").innerHTML = `<p><b>${f.length} av ${HISTORIER.length} historier funnet</b></p>` + f.map(h => `<article class="hist">${visHistorie(h)}</article>`).join("");
+}
+
 /* ---------- RESULTAT OG STATISTIKK ---------- */
 const liste = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " og " + a.at(-1);
 function ferdig(v) {
@@ -391,13 +417,14 @@ function ferdig(v) {
     if (!alene && v.includes(p)) q.seire++;
     if (alene) { const r = q.alene[S.runder]; if (r == null || s < r) { if (r != null) nytt = `Ny rekord! Den gamle var ${r}.`; else nytt = "Din første rekord med så mange runder."; q.alene[S.runder] = s; } else nytt = `Rekorden din er ${r}.`; }
   }
-  lagre();
+  const historie = trekkHistorie(S.spillere.some(p => !p.maskin && p.stengt)); lagre();
   const rang = S.spillere.slice().sort((a, b) => sumPoeng(a) - sumPoeng(b) || v.includes(b) - v.includes(a)), kol = Array.from({ length: S.runder }, (_, i) => i), eks = Array.from({ length: S.ekstra }, (_, i) => i);
-  $("slutt").innerHTML = `<div class="panel vinner">${v.map(p => fjes(p.i, p.maskin)).join("")}<h2>${alene ? `${sumPoeng(v[0])} poeng` : `${e(liste(v.map(p => p.navn)))} vant!`}</h2><p>${alene ? e(nytt || "Skriv navn neste gang, så husker spillet rekorden din.") : v.length > 1 ? "Helt likt. Dere deler seieren!" : S.ekstra ? "Avgjort i ekstrarunde." : `${sumPoeng(v[0])} poeng. Lavest vinner.`}</p></div>
+  $("slutt").innerHTML = `<div class="panel vinner">${v.map(p => fjes(p.i, p.maskin)).join("")}<h2>${alene ? `${sumPoeng(v[0])} poeng` : `${e(liste(v.map(p => p.navn)))} vant!`}</h2><p>${alene ? e(nytt || "Skriv navn neste gang, så husker spillet rekorden din.") : v.length > 1 ? "Helt likt. Dere deler seieren!" : S.ekstra ? "Avgjort i ekstrarunde." : `${sumPoeng(v[0])} poeng. Lavest vinner.`}</p>${historie ? `<button class="tilhist" id="tilHist">📖 En historie til deg</button>` : ""}</div>
     <div class="panel"><div class="rull"><table><thead><tr><th>Spiller</th>${S.runder > 1 ? kol.map(i => `<th>R${i + 1}</th>`).join("") : ""}<th>Sum</th>${eks.map(i => `<th>Ekstra ${i + 1}</th>`).join("")}</tr></thead><tbody>${rang.map(p => `<tr><td>${e(p.navn)}</td>${S.runder > 1 ? kol.map(i => `<td>${p.poeng[i]}</td>`).join("") : ""}<td class="sum">${sumPoeng(p)}</td>${eks.map(i => `<td>${p.ekstra[i] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-    <div class="toknapper"><button class="stor" id="igjen">Spill igjen<small>${alene ? "Samme spiller, " : "Samme spillere, "}${L.boks === "overrask" ? "nytt tema" : "samme boks"}</small></button><button class="stor to" id="endre">Endre innstillinger<small>Spillere, boks og runder</small></button></div>`;
+    <div class="toknapper"><button class="stor" id="igjen">Spill igjen<small>${alene ? "Samme spiller, " : "Samme spillere, "}${L.boks === "overrask" ? "nytt tema" : "samme boks"}</small></button><button class="stor to" id="endre">Endre innstillinger<small>Spillere, boks og runder</small></button></div>${historie ? `<article class="panel hist" id="historien" tabindex="-1">${visHistorie(historie)}<p class="kilde">Du finner den igjen under «?», i fanen «Historier».</p></article>` : ""}`;
   $("spill").hidden = true; $("slutt").hidden = false; scrollTo(0, 0); $("igjen").focus({ preventScroll: true }); lyd.seier(); if (L.anim) { FX.regn(TEMAER[L.tema].feirbiter, 150); flyr(); }
   $("igjen").onclick = () => { $("igjen").blur(); nyttSpill(S.spillere); }; $("endre").onclick = tilOppsett;
+  if (historie) $("tilHist").onclick = () => { $("historien").scrollIntoView({ behavior: L.anim ? "smooth" : "auto" }); $("historien").focus({ preventScroll: true }); };
 }
 function visStat() {
   const n = x => x == null ? "–" : x;
@@ -418,7 +445,7 @@ document.querySelector(".faner").addEventListener("click", ev => {
   const b = ev.target.closest("[data-f]"); if (!b) return;
   document.querySelectorAll(".faner button").forEach(k => k.setAttribute("aria-selected", k === b)); document.querySelectorAll(".fane").forEach(p => { p.hidden = p.dataset.p !== b.dataset.f; p.scrollTop = 0; });
 });
-$("hjelpKnapp").onclick = () => $("hjelp").showModal();
+$("hjelpKnapp").onclick = () => { visSamling(); $("hjelp").showModal(); };
 document.querySelectorAll("[data-lukk]").forEach(b => { b.onclick = () => b.closest("dialog").close(); });
 ["hjelp", "stat"].forEach(i => $(i).addEventListener("click", ev => { if (ev.target === $(i)) $(i).close(); }));
 
