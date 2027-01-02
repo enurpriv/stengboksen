@@ -303,6 +303,17 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 .fane,.inh{overflow-y:auto;padding:4px 18px 14px;font-weight:500}
 .fane b,.inh b{font-weight:800}
 .fane h3{font-size:19px;margin:14px 0 4px}.fane h3:first-child{margin-top:4px}.fane p,.inh p{margin:0 0 8px}.fane ul{margin:0 0 8px;padding-left:22px}.fane li{margin-bottom:5px}
+/* Historiene */
+.hist p{margin:0 0 8px;max-width:62ch}.hist h3{font-size:22px;margin:0 0 8px}.hist a{color:#7d2414}
+.fane .hist{padding:14px 0;border-top:2px solid var(--linje)}
+.merke{display:inline-block;font-size:14px;font-weight:800;border-radius:6px;padding:1px 9px;background:var(--linje);margin-bottom:6px}
+.hist .kilde{font-size:14px;color:var(--myk);margin:4px 0 0;overflow-wrap:anywhere}
+.foto{margin:0 0 10px}.foto img{display:block;width:auto;max-width:100%;height:auto;max-height:min(420px,60vh);border-radius:12px}.foto figcaption{font-size:14px;color:var(--myk);margin-top:4px}
+.mer{margin:8px 0 10px}.mer summary{display:inline-flex;align-items:center;min-height:46px;padding:6px 20px;border-radius:14px;background:var(--pink);color:#fff;font-weight:800;cursor:pointer;list-style:none}
+.mer summary::-webkit-details-marker{display:none}.mer[open] summary{background:var(--linje);color:var(--pink);margin-bottom:10px}
+.mer .lukke,.mer[open] .aapne{display:none}.mer[open] .lukke{display:inline}
+.tilhist{border:0;border-radius:14px;background:#f2b632;color:#2a2118;min-height:46px;padding:6px 18px;margin-top:10px;font-weight:800}
+#historien{margin-top:14px;scroll-margin-top:10px;font-weight:500}#historien:focus{outline:0;box-shadow:none}
 .kn{flex:1;min-height:48px;border-radius:14px;border:0;background:var(--linje);font-weight:800}
 .kn.go{background:var(--go);color:var(--goink)}
 .tbrad{padding:8px 16px 12px;flex:none}.tbrad button{width:100%;min-height:48px;border:0;border-radius:14px;background:#1f7a4c;color:#fff;font-weight:800}
@@ -337,6 +348,8 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 }
 @media(min-width:700px) and (max-width:939px) and (min-height:561px){.kast{--s:70px}.bord{gap:30px}#poeng{padding:0 8px}#poeng .pf{width:76px}#poeng .pf b{font-size:34px}}
 @media(min-width:940px) and (min-height:561px){#spill{--side:180px}#spill .mini .mbrett i{line-height:44px;font-size:25px}}
+/* Lav skjerm: hjelpefanene på én rad som kan dras, så teksten får plass */
+@media(max-height:560px){.faner{flex-wrap:nowrap;overflow-x:auto}.faner button{flex:none}#hjelp .tbrad{padding-block:4px}#hjelp .dh{padding-block:6px 4px}}
 /* Telefon som ligger på siden: boksen til venstre og knappene til høyre */
 @media(orientation:landscape) and (max-height:560px){
   #spill{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);max-width:none;grid-template-areas:"boks tavle" "boks melding" "boks handling" "boks sek";grid-template-rows:auto auto auto 1fr;align-items:start}
@@ -405,6 +418,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <button role="tab" data-f="maskin">Maskinen</button>
 <button role="tab" data-f="temaer">Temaer og lyd</button>
 <button role="tab" data-f="statistikk">Statistikk</button>
+<button role="tab" data-f="historier">Historier</button>
 <button role="tab" data-f="tips">Tips</button>
 <button role="tab" data-f="app">Som app</button>
 <button role="tab" data-f="hist">Historien</button>
@@ -488,6 +502,11 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 </ul>
 <p>Avsluttes et spill før det er ferdig, telles det ikke. Trykk «Slett» to ganger for å fjerne et navn og all statistikken.</p>
 </div>
+<div class="fane" data-p="historier" hidden>
+<p>Av og til dukker det opp en historie når spillet er ferdig. De handler om terninger, flaks, tall og folk som har prøvd å lure tilfeldighetene. Når neste kommer, er en overraskelse. Men stenger en av dere hele boksen, kommer det alltid en.</p>
+<p>Trykk «Les mer» for den lange utgaven. Historiene dere har funnet, samles her.</p>
+<div id="samling"></div>
+</div>
 <div class="fane" data-p="tips" hidden>
 <ul>
 <li><b>Bruk få og høye brikker.</b> Kaster du 9, er det nesten alltid best å legge ned 9 alene.</li>
@@ -521,7 +540,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 <div class="fane" data-p="personvern" hidden>
 <p><b>Vi henter ikke inn opplysninger som kan knyttes til deg som person.</b> Eneste unntak er det du selv velger å skrive i en tilbakemelding.</p>
 <h3>Det som blir på din enhet</h3>
-<p>Navn, statistikk og valg lagres bare i nettleseren på denne enheten. De sendes ikke til oss. Andre som bruker samme enhet, kan se dem i spillet. Navn kan slettes under Statistikk.</p>
+<p>Navn, statistikk, valg og hvilke historier dere har funnet, lagres bare i nettleseren på denne enheten. De sendes ikke til oss. Andre som bruker samme enhet, kan se dem i spillet. Navn kan slettes under Statistikk.</p>
 <!-- telling-hjelp -->
 <h3>Hvis du sender en tilbakemelding</h3>
 <p>Da får vi det du skriver, sammen med programnavn, versjon, nettlesertype og land. Navnene og statistikken i spillet følger ikke med. Meldingene lagres hos en amerikansk nettjeneste.</p>
@@ -573,6 +592,7 @@ dialog::backdrop{background:rgba(15,12,20,.62)}
 
 <script src="logikk.js"></script>
 <script src="temaer.js"></script>
+<script src="historier.js"></script>
 <script src="spill.js"></script>
 <!-- telling-kode -->
 </body>
